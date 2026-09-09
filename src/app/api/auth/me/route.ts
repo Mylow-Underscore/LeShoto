@@ -25,12 +25,15 @@ export async function GET() {
         code: client.code_Reference,
         nomPrenom: client.nom_Prenom,
         points: client.points_Fidelite ?? "0",
+        totalpoints: client.pointsTotal ?? "0",
         bonus: client.bonus_Acquis ?? "Aucun",
+        niveau: client.level ?? "Aucun",
         tel: client.tel,
         email: client.email,
         achats: client.achats,
         createdAt: client.createdAt,
       },
+      isCompta: session.isCompta ?? false,
       isAdmin: session.isAdmin ?? false,
     });
   } catch (error) {

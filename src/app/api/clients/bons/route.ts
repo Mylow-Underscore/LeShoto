@@ -1,81 +1,84 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { POINTS_BON, VALEUR_BON } from "@/constants";
+import { prisma } from "@/lib/prisma";
+import { VALEUR_BON } from "@/constants";
+
+type Operation = "ajouter" | "retirer";
+
+function toPositiveInteger(value: unknown): number | null {
+  if (typeof value !== "number" && typeof value !== "string") return null;
+
+  const normalized = String(value).trim();
+  if (!/^\d+$/.test(normalized)) return null;
+
+  const amount = Number(normalized);
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
+}
 
 export async function PATCH(req: NextRequest) {
   try {
     const session = await getSession();
-
     if (!session.isLoggedIn || !session.isAdmin) {
-      return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
+      return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
     }
 
-    const body = await req.json();
-    const { clientId, operation, montant, raison } = body;
-
-    if (!clientId || !operation || !montant) {
-      return NextResponse.json({ error: "clientId, operation et montant sont requis." }, { status: 400 });
+    let body: { clientId?: unknown; operation?: unknown; montant?: unknown; raison?: unknown };
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Corps de requête JSON invalide." }, { status: 400 });
     }
 
-    if (!["ajouter", "retirer"].includes(operation)) {
-      return NextResponse.json({ error: "Opération invalide. Valeurs acceptées : ajouter, retirer." }, { status: 400 });
+    const clientId = toPositiveInteger(body.clientId);
+    const montant = toPositiveInteger(body.montant);
+    const operation = body.operation as Operation;
+
+    if (!clientId || !montant || !["ajouter", "retirer"].includes(operation)) {
+      return NextResponse.json(
+        { error: "clientId, operation (ajouter ou retirer) et montant entier positif sont requis." },
+        { status: 400 }
+      );
     }
 
-    const delta = parseInt(String(montant), 10);
-    if (isNaN(delta) || delta <= 0) {
-      return NextResponse.json({ error: "Le montant doit être un entier positif." }, { status: 400 });
-    }
-
-    const client = await prisma.fiche_Client.findUnique({
-      where: { id: Number(clientId) },
-    });
-
+    const client = await prisma.fiche_Client.findUnique({ where: { id: clientId } });
     if (!client) {
       return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
     }
 
-    const nombrepoits = parseInt(client.points_Fidelite ?? "0", 10) || 0;
-    let nombrebons = Math.floor(nombrepoits / POINTS_BON);
-    
-
-    const nouveauTotal =
-      operation === "ajouter"
-        ? nombrebons + delta
-        : Math.max(0, nombrebons - delta);
-
-    const deltaReel = operation === "ajouter" ? delta : nombrebons - nouveauTotal;
+    // Les anciennes fiches utilisent "Aucun" : elles sont considérées comme ayant 0 bon.
+    const bonsAvant = toPositiveInteger(client.bonus_Acquis) ?? 0;
+    const bonsDisponibles = operation === "ajouter"
+      ? bonsAvant + montant
+      : Math.max(0, bonsAvant - montant);
+    if (!Number.isSafeInteger(bonsDisponibles)) {
+      return NextResponse.json({ error: "Le nombre de bons est trop élevé." }, { status: 400 });
+    }
+    const deltaReel = operation === "ajouter" ? montant : bonsAvant - bonsDisponibles;
 
     await prisma.fiche_Client.update({
-      where: { id: Number(clientId) },
-      data: { points_Fidelite: nouveauTotal.toString() },
+      where: { id: clientId },
+      data: { bonus_Acquis: String(bonsDisponibles) },
     });
 
-    const bonsAvant = Math.floor(nombrebons);
-    const bonsApres = Math.floor(nouveauTotal);
-    const nouveauBon = bonsApres > bonsAvant;
-    const bonsRestants = nouveauTotal % POINTS_BON;
-    const prochainBon = nouveauTotal - bonsRestants;
-
-    console.log(
-      `[POINTS] ${operation} ${deltaReel}pts | ${client.code_Reference} | ${nombrebons} → ${nouveauTotal} | raison: ${raison ?? "—"}`
+    console.info(
+      `[BONS] ${operation} ${deltaReel} bon(s) | ${client.code_Reference} | ${bonsAvant} → ${bonsDisponibles} | raison: ${typeof body.raison === "string" ? body.raison : "—"}`
     );
 
     return NextResponse.json({
       success: true,
-      code: client.code_Reference,
-      nomPrenom: client.nom_Prenom,
-      nombrebons,
-      nouveauTotal,
+      client: {
+        id: client.id,
+        code: client.code_Reference,
+        nomPrenom: client.nom_Prenom,
+      },
+      operation,
       delta: operation === "ajouter" ? `+${deltaReel}` : `-${deltaReel}`,
-      bonDachatDisponibles: bonsApres,
-      nouveauBon,
-      bonsRestants,
-      prochainBon,
-      valeurBon: VALEUR_BON,
+      bonsAvant,
+      bonsDisponibles,
+      valeurUnitaire: VALEUR_BON,
     });
   } catch (error) {
-    console.error("[POINTS] Error:", error);
+    console.error("[BONS] Erreur :", error);
     return NextResponse.json({ error: "Erreur serveur." }, { status: 500 });
   }
 }

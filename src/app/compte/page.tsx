@@ -75,6 +75,7 @@ function Badge({ statut }: { statut: string }) {
 export default function ComptePage() {
   const [client, setClient] = useState<ClientData | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isCompta, setIsCompta] = useState(false);
   const [commandes, setCommandes] = useState<Commande[]>([]);
   const [loading, setLoading] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -89,6 +90,7 @@ export default function ComptePage() {
         const d = await r.json();
         setClient(d.client);
         setIsAdmin(d.isAdmin);
+        setIsCompta(d.isCompta);
       }),
       fetch("/api/commandes").then(async (r) => {
         if (r.ok) { const d = await r.json(); setCommandes(d.commandes ?? []); }
@@ -139,6 +141,9 @@ export default function ComptePage() {
         <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
           {isAdmin && (
             <a href="/admin" style={{ color: C.rose, textDecoration: "none", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", border: `1px solid ${C.rose}`, padding: "6px 14px" }}>Admin ⚙</a>
+          )}
+          {isCompta && (
+            <a href="/compta" style={{ color: C.success, textDecoration: "none", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", border: `1px solid ${C.success}`, padding: "6px 14px" }}>Compta 💰</a>
           )}
           {/* <a href="/panier" style={{ color: C.gris, textDecoration: "none", fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>🛒 Panier</a> */}
           {/* <a href="/boutique/coques" style={{ color: C.gris, textDecoration: "none", fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>Boutique</a> */}

@@ -6,9 +6,12 @@ export interface SessionData {
   code?: string;
   nomPrenom?: string;
   points?: string;
+  totalpoints?: string;
   bonus?: string;
+  niveau?: string;
   isLoggedIn: boolean;
   isAdmin?: boolean;
+  isCompta?: boolean;
 }
 
 export const sessionOptions: SessionOptions = {

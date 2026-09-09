@@ -80,7 +80,7 @@ export const Commande = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [commandes, setCommandes] = useState<Commande[]>([]);
   const [search, setSearch] = useState("");
-  const [form, setForm] = useState({ nom: "", prenom: "", tel: "", email: "" });
+  const [form, setForm] = useState({ nom: "", prenom: "", tel: "", email: "", codeclient: "", points: "", details: "" });
   const [creating, setCreating] = useState(false);
   const [newCode, setNewCode] = useState<string | null>(null);
   const [formError, setFormError] = useState("");
@@ -120,36 +120,18 @@ export const Commande = () => {
     }).catch(() => router.replace("/login"));
   }, [router, fetchData]);
 
-  const handleCreate = async () => {
-    if (!form.nom.trim() || !form.prenom.trim()) { setFormError("Nom et prénom obligatoires."); return; }
+  const handleCommande = async () => {
+    if (!form.codeclient.trim() || !form.details.trim()) { setFormError("Code client et détails requis"); return; }
     setCreating(true); setFormError(""); setNewCode(null);
     try {
-      const r = await fetch("/api/clients/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const r = await fetch("/api/clients/commande", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
       const d = await r.json();
       if (!r.ok) { setFormError(d.error ?? "Erreur"); setCreating(false); return; }
       setNewCode(d.code);
-      setForm({ nom: "", prenom: "", tel: "", email: "" });
+      setForm({ nom: "", prenom: "", tel: "", email: "", codeclient: "", points: "", details: "" });
       fetchData();
     } catch { setFormError("Erreur serveur."); }
     finally { setCreating(false); }
-  };
-
-  const handleStatut = async (id: number, statut: string) => {
-    setUpdatingStatut(id);
-    setStatutFeedback(null);
-    const r = await fetch("/api/commandes/admin", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, statut }),
-    });
-    const data = await r.json();
-    setCommandes((prev) => prev.map((c) => c.id === id ? { ...c, statut } : c));
-    if (data.pointsCredites) {
-      setStatutFeedback({ id, msg: `+${data.pointsCredites} pts crédités à ${data.commande?.clientNom ?? ""}`, pts: data.pointsCredites });
-      fetchData();
-    }
-    setUpdatingStatut(null);
-    setTimeout(() => setStatutFeedback(null), 4000);
   };
 
   const handlebnosetpoints = async () => {
@@ -190,6 +172,8 @@ export const Commande = () => {
   const formatDateFull = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const getPts = (c: Client) => c.points || 0;
   const getClient = (id: number) => clients.find((c) => c.id === id);
+  const clientCommandeSelectionne = clients.find((c) => c.id === Number(pointsForm.clientId));
+  const bonsDisponibles = Math.max(0, Math.floor(getPts(clientCommandeSelectionne || { points: "0" }) / POINTS_BON));
   const totalPts = clients.reduce((a, c) => a + getPts(c), 0);
   const totalCA = commandes.filter((c) => c.statut === "recuperee").reduce((a, c) => a + parseFloat(c.total.replace(",", ".").replace("€", "").trim()), 0);
   const [clientSearch, setClientSearch] = useState('');
@@ -264,7 +248,11 @@ export const Commande = () => {
                   <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 12, marginBottom: 14 }}>
                     <div className="py-6">
                       {/* Barre de recherche clients */}
-                      <div style={{ marginBottom: '1.75rem' }}>
+                      
+                      
+                    
+                    {[{ key: "codeclient", label: "codeclient"}].map((f) => (
+                      <div key={f.key} style={{ marginBottom: '1.75rem' }}>
                         <label
                           style={{
                             fontSize: '0.625rem',
@@ -283,7 +271,7 @@ export const Commande = () => {
                             type="text"
                             placeholder="Rechercher par code ou nom..."
                             value={clientSearch}
-                            onChange={(e) => setClientSearch(e.target.value)}
+                            onChange={(e) => { setClientSearch(e.target.value); setPointsForm((p) => ({ ...p, clientId: "" })); setFormError(""); setNewCode(null);}}
                             onFocus={(e) => {
                               if (selectedClientId !== null && e.currentTarget.style.borderColor === C.border) {
                                 e.currentTarget.style.borderColor = C.rose;
@@ -306,7 +294,7 @@ export const Commande = () => {
                             }}
                           />
                           
-                          {/* Afficher la liste de clients suggérés - limite à 3 résultats */}
+                          
                           {clientSearch && filteredClients.length > 0 && (
                             <div className="absolute transition-all duration-200 ease-out top-full left-0 right-0 rounded-b shadow-lg"
                               style={{
@@ -315,13 +303,13 @@ export const Commande = () => {
                                 zIndex: 1000
                               }}
                             >
-                              {/* Limitation à maximum 3 résultats */}
                               {filteredClients.slice(0, 3).map(client => (
                                 <div 
                                   key={client.id} 
                                   onClick={() => {
                                     setSelectedClientId(client.id);
                                     setClientSearch(client.code || "");
+                                    setPointsForm((p) => ({ ...p, clientId: client.id.toString() }));
                                   }}
                                   style={{
                                     borderBottom: `1px solid ${C.border}`,
@@ -346,7 +334,6 @@ export const Commande = () => {
                                 </div>
                               ))}
                               
-                              {/* Message indiquant qu'il y a plus de résultats si nécessaire */}
                               {filteredClients.length > 3 && (
                                 <p className="px-4 py-2 text-gray-500" style={{ cursor: 'pointer' }} onClick={() => setClientSearch(clientSearch)}>
                                   Afficher tous les résultats ({filteredClients.length - 3} restants)
@@ -356,6 +343,7 @@ export const Commande = () => {
                           )}
                         </div>
                       </div>
+                    ))}
 
                     
                     </div>
@@ -363,7 +351,24 @@ export const Commande = () => {
                         <div className="relative">
                           <div>
                             <label style={{ fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", color: C.gris, display: "block", marginBottom: 7 }}>Utilisation de bon</label>
-                            <input type="number" min="0" value={bonsForm.montant} onChange={(e) => setBonsForm((p) => ({ ...p, montant: e.target.value }))} placeholder="Ex: 1" style={{ width: "100%", background: C.grisMid, border: `1px solid ${C.border}`, color: C.blanc, padding: "10px 12px", fontSize: 16, fontWeight: 700, fontFamily: "inherit", outline: "none", boxSizing: "border-box" }} onFocus={(e) => { e.currentTarget.style.borderColor = C.rose; }} onBlur={(e) => { e.currentTarget.style.borderColor = C.border; }} />
+                            <input 
+                              type="number" 
+                              min="0" 
+                              max={bonsDisponibles} 
+                              disabled={Boolean(pointsForm.clientId) && bonsDisponibles === 0} 
+                              value={bonsForm.montant} 
+                              onChange={(e) => setBonsForm((p) => ({ ...p, montant: e.target.value }))} 
+                              placeholder={pointsForm.clientId && bonsDisponibles === 0 ? "Aucun bon disponible" : "Ex: 1"} 
+                              style={{ width: "100%", background: C.grisMid, border: `1px solid ${C.border}`, color: C.blanc, padding: "10px 12px", fontSize: 16, fontWeight: 700, fontFamily: "inherit", outline: "none", boxSizing: "border-box", opacity: pointsForm.clientId && bonsDisponibles === 0 ? 0.55 : 1, cursor: pointsForm.clientId && bonsDisponibles === 0 ? "not-allowed" : "text" }} 
+                              onFocus={(e) => { e.currentTarget.style.borderColor = C.rose; }} 
+                              onBlur={(e) => { e.currentTarget.style.borderColor = C.border; }} />
+                            {pointsForm.clientId && (
+                              <p style={{ color: bonsDisponibles > 0 ? C.success : C.error, fontSize: 11, fontWeight: 700, margin: "6px 0 0" }}>
+                                {bonsDisponibles > 0
+                                  ? `${bonsDisponibles} bon${bonsDisponibles > 1 ? "s" : ""} d'achat disponible${bonsDisponibles > 1 ? "s" : ""}.`
+                                  : "Ce client n'a aucun bon d'achat disponible."}
+                              </p>
+                            )}
                           </div>
                           <div>
                             <label style={{ fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", color: C.gris, display: "block", marginBottom: 7 }}>Montant de la Commande (€)</label>
@@ -386,48 +391,38 @@ export const Commande = () => {
                     const next = pointsForm.operation === "ajouter" ? current + delta : Math.max(0, current - delta);
                     const bonsAvant = Math.floor(current / POINTS_BON);
                     const bonsApres = Math.floor(next / POINTS_BON);
+                    const raison = pointsForm.raison.trim() ? ` (${pointsForm.raison.trim()})` : "";
+
                     return (
                       <motion.div className="z-100" initial={{ opacity: 0 }} animate={{ opacity: 0.75 }} style={{ background: COLORS.deepInk, padding: "12px 16px", marginBottom: 16 }}>
                         <p style={{ color: C.gris, fontSize: 12, margin: "0 0 4px" }}>
-                          <strong style={{ color: C.blanc }}>{client?.nomPrenom}</strong> : {current} pts → <strong style={{ color: pointsForm.operation === "ajouter" ? C.success : C.error }}>{next} pts</strong>
+                          <strong style={{ color: C.blanc }}>{client?.nomPrenom}</strong> : {current} pts
                           <span style={{ color: pointsForm.operation === "ajouter" ? C.success : C.error }}> ({pointsForm.operation === "ajouter" ? "+" : "-"}{delta})</span>
+                          {" → "} <strong style={{ color: pointsForm.operation === "ajouter" ? C.success : C.error }}>{next} pts</strong>
+                          {raison && <span style={{ color: C.gris }}> {raison}</span>}
                         </p>
-                        {bonsApres > bonsAvant && (
-                          <p style={{ color: C.warning, fontSize: 12, fontWeight: 700, margin: 0 }}>
-                            🎉 Un nouveau bon de {VALEUR_BON}€ sera disponible !
-                          </p>
-                        )}
                       </motion.div>
                     );
                   })()}
 
                   {bonsForm.clientId && bonsForm.montant && (() => {
                     const client = clients.find((c) => c.id === parseInt(bonsForm.clientId));
-                    const current = getPts(client!);
+                    const current = Math.floor(client.points / POINTS_BON);
                     const delta = parseInt(bonsForm.montant) || 0;
-
                     const next = bonsForm.operation === "ajouter" ? current + delta : Math.max(0, current - delta);
-                    const bonsAvant = Math.floor(current / POINTS_BON);
-                    const bonsApres = Math.floor(next / POINTS_BON);
                     return (
                       <motion.div className="z-100" initial={{ opacity: 0 }} animate={{ opacity: 0.75 }} style={{ background: COLORS.deepInk, padding: "12px 16px", marginBottom: 16 }}>
                         <p style={{ color: C.gris, fontSize: 12, margin: "0 0 4px" }}>
                           <strong style={{ color: C.blanc }}>{client?.nomPrenom}</strong> : {current} pts → <strong style={{ color: pointsForm.operation === "ajouter" ? C.success : C.error }}>{next} pts</strong>
                           <span style={{ color: pointsForm.operation === "ajouter" ? C.success : C.error }}> ({pointsForm.operation === "ajouter" ? "+" : "-"}{delta})</span>
                         </p>
-                        {bonsApres > bonsAvant && (
-                          <p style={{ color: C.warning, fontSize: 12, fontWeight: 700, margin: 0 }}>
-                            🎉 Un nouveau bon de {VALEUR_BON}€ sera disponible !
-                          </p>
-                        )}
                       </motion.div>
                     );
                   })()}
 
                   
-                  <motion.button onClick={handlebnosetpoints} disabled={ !pointsForm.clientId || !pointsForm.montant} whileTap={!pointsLoading ? { scale: 0.97 } : {}} style={{ width: "100%", background: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? C.grisMid : pointsForm.operation === "ajouter" ? C.bordeaux : "#3a0000", color: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? "#555" : C.blanc, border: "none", padding: "14px", fontSize: 12, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", cursor: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? "not-allowed" : "pointer", fontFamily: "inherit", transition: "background 0.2s" }}>
-                    {pointsLoading ? "Mise à jour…" : pointsForm.operation === "ajouter" ? `+ Ajouter ${pointsForm.montant || "…"} pts →` : `− Retirer ${pointsForm.montant || "…"} pts →`}
-                    {bonsLoading ? "Mise à jour…" : bonsForm.operation === "ajouter" ? `− Retirer ${bonsForm.montant || "…"} pts →` : `+ Ajouter ${bonsForm.montant || "…"} pts →`}
+                  <motion.button onClick={handleCommande} disabled={creating} whileTap={!creating ? { scale: 0.97 } : {}} style={{ width: "100%", background: creating ? C.grisMid : C.bordeaux, color: creating ? "#555" : C.blanc, border: "none", padding: "13px", fontSize: 12, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", cursor: creating ? "not-allowed" : "pointer", fontFamily: "inherit", transition: "background 0.2s" }}>
+                    {creating ? "Création…" : "Créer la commande →"}
                   </motion.button>
                 </div>
               </div>
@@ -508,11 +503,6 @@ export const Commande = () => {
                           <strong style={{ color: C.blanc }}>{client?.nomPrenom}</strong> : {current} pts → <strong style={{ color: pointsForm.operation === "ajouter" ? C.success : C.error }}>{next} pts</strong>
                           <span style={{ color: pointsForm.operation === "ajouter" ? C.success : C.error }}> ({pointsForm.operation === "ajouter" ? "+" : "-"}{delta})</span>
                         </p>
-                        {bonsApres > bonsAvant && (
-                          <p style={{ color: C.warning, fontSize: 12, fontWeight: 700, margin: 0 }}>
-                            🎉 Un nouveau bon de {VALEUR_BON}€ sera disponible !
-                          </p>
-                        )}
                       </motion.div>
                     );
                   })()}

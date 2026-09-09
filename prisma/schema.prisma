@@ -11,16 +11,25 @@ model Fiche_Client {
   id              Int        @id @default(autoincrement())
   nom_Prenom      String     @map("Nom / Prenom")
   code_Reference  String     @unique @map("Code Référence")
+
+  
   points_Fidelite String?    @map("Points Fidélités")
+
   bonus_Acquis    String?    @map("Bonus Acquis")
   tel             String?    @map("Tel")
   achats          String?    @map("Achats")
   email           String?    @map("Email")
-  createdAt       DateTime   @default(now()) @map("Created At")
-  commandes       Commande[]
-  panier          Panier[]
 
-  @@map("Fiche_Client")
+  level          Int        @default(0)
+  pointsTotal     Int        @default(0)   @map("Points Total") 
+
+  createdAt       DateTime   @default(now()) @map("Created At")
+
+  Logs_Points_Fidelite Logs_Points_Fidelite[]
+
+  paniers Panier[]
+
+  commandes Commande[]
 }
 
 model Panier {
@@ -76,4 +85,15 @@ model CommandeLigne {
   @@map("CommandeLigne")
 }
 
+model Logs_Points_Fidelite {
+  id              Int        @id @default(autoincrement())
+  clientCode      String     @map("client_code")
+  pointsGagnes    Int        @map("points_gagnes")
+  pointsUtilises  Int        @map("points_utilises")
+  description     String?    @map("description")
+  createdAt       DateTime   @default(now()) @map("created_at")
 
+  client Fiche_Client @relation(fields: [clientCode], references: [code_Reference])
+
+  @@map("Logs_Points_Fidelite")
+}

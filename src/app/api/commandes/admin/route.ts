@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+
+const POINTS_PAR_NIVEAU = 1000;
+
+function pointsDepuisTotal(total: string | number): number {
+  const montant = typeof total === "number"
+    ? total
+    : Number.parseFloat(total.replace(",", ".").replace("€", "").trim());
+  return Number.isFinite(montant) && montant > 0 ? Math.floor(montant) : 0;
+}
  
 export async function GET() {
   try {
@@ -49,7 +58,7 @@ export async function PATCH(req: NextRequest) {
  
     if (statut === "recuperee" && ancienStatut !== "recuperee") {
       const total = parseFloat(commande.total.replace(",", ".").replace("€", "").trim());
-      const pointsGagnes = Math.floor(total);
+      const pointsGagnes = pointsDepuisTotal(total);
  
       if (pointsGagnes > 0) {
         const client = await prisma.fiche_Client.findUnique({
@@ -60,12 +69,16 @@ export async function PATCH(req: NextRequest) {
           const current = parseInt(client.points_Fidelite ?? "0", 10) || 0;
           const newPoints = current + pointsGagnes;
           const currentAchats = parseInt(client.achats ?? "0", 10) || 0;
+          const pointsTotal = (client.pointsTotal ?? 0) + pointsGagnes;
+          const niveau = Math.floor(pointsTotal / POINTS_PAR_NIVEAU);
  
           await prisma.fiche_Client.update({
             where: { code_Reference: commande.clientCode },
             data: {
               points_Fidelite: newPoints.toString(),
               achats: (currentAchats + 1).toString(),
+              pointsTotal,
+              level: niveau,
             },
           });
  
@@ -74,6 +87,8 @@ export async function PATCH(req: NextRequest) {
             commande: updated,
             pointsCredites: pointsGagnes,
             nouveauTotal: newPoints,
+            pointsTotal,
+            niveau,
             message: `+${pointsGagnes} pts crédités à ${commande.clientNom}`,
           });
         }
@@ -82,7 +97,7 @@ export async function PATCH(req: NextRequest) {
  
     if (ancienStatut === "recuperee" && statut !== "recuperee") {
       const total = parseFloat(commande.total.replace(",", ".").replace("€", "").trim());
-      const pointsARetirer = Math.floor(total);
+      const pointsARetirer = pointsDepuisTotal(total);
  
       if (pointsARetirer > 0) {
         const client = await prisma.fiche_Client.findUnique({
@@ -93,12 +108,16 @@ export async function PATCH(req: NextRequest) {
           const current = parseInt(client.points_Fidelite ?? "0", 10) || 0;
           const newPoints = Math.max(0, current - pointsARetirer);
           const currentAchats = parseInt(client.achats ?? "0", 10) || 0;
+          const pointsTotal = Math.max(0, (client.pointsTotal ?? 0) - pointsARetirer);
+          const niveau = Math.floor(pointsTotal / POINTS_PAR_NIVEAU);
  
           await prisma.fiche_Client.update({
             where: { code_Reference: commande.clientCode },
             data: {
               points_Fidelite: newPoints.toString(),
               achats: Math.max(0, currentAchats - 1).toString(),
+              pointsTotal,
+              level: niveau,
             },
           });
         }

@@ -122,7 +122,6 @@ const WavingCharacter3: React.FC = () => {
                             <path d="M 165 40 Q 195 20 225 40 L 210 60 Q 195 45 180 60 Z" className="pink-stroke" strokeWidth="6" strokeLinejoin="round" />
                             <rect x="157" y="215" width="76" height="135" className="pink-stroke" />
                             <line x1="195" y1="260" x2="233" y2="260" stroke="#ff66c4" strokeWidth="12" strokeLinecap="butt" />
-                            <line x1="195" y1="255" x2="195" y2="310" stroke="#ff66c4" strokeWidth="12" strokeLinecap="butt" />
                             <line x1="157" y1="305" x2="195" y2="305" stroke="#ff66c4" strokeWidth="12" strokeLinecap="butt" />
                             <line x1="172" y1="355" x2="172" y2="480" stroke="#ff66c4" strokeWidth="18" strokeLinecap="butt" />
                             <line x1="215" y1="355" x2="245" y2="480" stroke="#ff66c4" strokeWidth="18" strokeLinecap="butt" />

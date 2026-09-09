@@ -17,6 +17,14 @@ export const NAV_LINKS = [
   { label: "Infos", href: "#infos" },
 ];
 
+export const NAV_LINKS_MOBILE = [
+  { label: "Accueil", href: "/" },
+  { label: "Concept", href: "/#conceptmobile" },
+  { label: "Menu", href: "/menu" },
+  { label: "Univers", href: "/#univers" },
+  { label: "Infos", href: "/#infosmobile" },
+];
+
 export const MENU_ITEMS = [
   { cat: "Boissons Chaudes", items: [
     { name: "Espresso", price: "1,70€", desc: "Ristretto, court ou allongé" },

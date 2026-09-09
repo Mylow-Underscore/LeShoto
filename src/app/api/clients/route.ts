@@ -5,10 +5,11 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
   try {
     const session = await getSession();
-    if (!session.isLoggedIn || !session.isAdmin) {
+    const isAuthorized = session.isLoggedIn && session.isCompta;
+
+    if (!isAuthorized) {
       return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
     }
-
     const clients = await prisma.fiche_Client.findMany({
       orderBy: { createdAt: "desc" },
     });

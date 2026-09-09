@@ -257,7 +257,7 @@ function ConceptUniversMobile() {
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end end"] });
 
   return (
-    <div className="max-md:flex md:hidden" ref={containerRef} id="concept">
+    <div className="max-md:flex md:hidden" ref={containerRef} id="conceptmobile">
       <div style={{ position: "sticky", top: 0, height: `${totalSlides * 100}vh`, overflow: "hidden", isolation: "isolate" }}>
         <motion.div style={{ display: "flex", flexDirection: "column", width: "100%", height: "auto", willChange: "transform" }}>
           <div style={{ width: "100%", minWidth: "100%", height: "100vh", overflow: "hidden" }}>
@@ -293,7 +293,7 @@ function Infos() {
               <FadeUp>
                 <div>
                   <h4 style={{ fontWeight: 800, fontSize: 13, letterSpacing: "0.25em", textTransform: "uppercase", color: COLORS.muted, marginBottom: 24 }}>Horaires</h4>
-                  {[["Lundi – Vendredi", "10h – 19h"], ["Samedi", "10h – 19h"], ["Dimanche", "Fermé"]].map(([day, hours]) => (
+                  {[["Lundi – Vendredi", "9h – 20h"], ["Samedi", "10h – 22h"], ["Dimanche", "10h – 18h"]].map(([day, hours]) => (
                     <div key={day} style={{ display: "flex", justifyContent: "space-between", padding: "14px 0", borderBottom: `1px solid ${COLORS.border}` }}>
                       <span style={{ color: hours === "Fermé" ? COLORS.muted : COLORS.white, fontWeight: 600 }}>{day}</span>
                       <span style={{ color: hours === "Fermé" ? COLORS.muted : COLORS.gold, fontWeight: 700 }}>{hours}</span>
@@ -332,7 +332,7 @@ function Infos() {
 
 function InfosMobile() {
   return (
-    <div className="max-md:flex md:hidden" id="infos" style={{ background: COLORS.deepInk, padding: "120px 24px", position: "relative" }}>
+    <div className="max-md:flex md:hidden" id="infosmobile" style={{ background: COLORS.deepInk, padding: "120px 24px", position: "relative" }}>
           <HalftonePattern />
           <WavingCharacter3 />
           <div style={{ maxWidth: 1200, margin: "0 auto", position: "relative" }}>
@@ -344,7 +344,7 @@ function InfosMobile() {
               <FadeUp>
                 <div>
                   <h4 style={{ fontWeight: 800, fontSize: 13, letterSpacing: "0.25em", textTransform: "uppercase", color: COLORS.muted, marginBottom: 24 }}>Horaires</h4>
-                  {[["Lundi – Vendredi", "10h – 19h"], ["Samedi", "10h – 19h"], ["Dimanche", "Fermé"]].map(([day, hours]) => (
+                  {[["Lundi – Vendredi", "9h – 20h"], ["Samedi", "10h – 22h"], ["Dimanche", "10h – 18h"]].map(([day, hours]) => (
                     <div key={day} style={{ display: "flex", justifyContent: "space-between", padding: "14px 0", borderBottom: `1px solid ${COLORS.border}` }}>
                       <span style={{ color: hours === "Fermé" ? COLORS.muted : COLORS.white, fontWeight: 600 }}>{day}</span>
                       <span style={{ color: hours === "Fermé" ? COLORS.muted : COLORS.gold, fontWeight: 700 }}>{hours}</span>
@@ -460,7 +460,7 @@ export default function Home() {
               {!loading && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2, duration: 0.8 }}>Manga Café</motion.span>}
             </h2>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={!loading ? { opacity: 1, y: 0 } : {}} transition={{ delay: 1.5, duration: 0.6 }} style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-              <a href="#concept" style={{ background: COLORS.accent, color: COLORS.white, padding: "14px 36px", textDecoration: "none", fontWeight: 800, fontSize: 13, letterSpacing: "0.15em", textTransform: "uppercase", borderRadius: 2, display: "inline-block" }}>Découvrir →</a>
+              {/* <a href="#concept" style={{ background: COLORS.accent, color: COLORS.white, padding: "14px 36px", textDecoration: "none", fontWeight: 800, fontSize: 13, letterSpacing: "0.15em", textTransform: "uppercase", borderRadius: 2, display: "inline-block" }}>Découvrir →</a>  */}
               {/* <a href="/boutique/coques" style={{ border: `2px solid ${COLORS.border}`, color: COLORS.white, padding: "14px 36px", textDecoration: "none", fontWeight: 700, fontSize: 13, letterSpacing: "0.15em", textTransform: "uppercase", borderRadius: 2, display: "inline-block" }}>Boutique</a> */}
             </motion.div>
           </div>

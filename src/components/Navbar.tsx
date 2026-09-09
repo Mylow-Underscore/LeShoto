@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { COLORS, NAV_LINKS } from '@/constants';
+import { COLORS, NAV_LINKS, NAV_LINKS_MOBILE } from '@/constants';
 
 interface NavbarProps {
   loading?: boolean;
@@ -63,6 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({ loading = false }) => {
               {l.label}
             </a>
           ))}
+          
           <a
             href="/compte"
             className='transition-opacity duration-350 hover:opacity-85'
@@ -112,7 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({ loading = false }) => {
             }}
           >
             <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {NAV_LINKS.map((l, i) => (
+              {NAV_LINKS_MOBILE.map((l, i) => (
                 <li key={i} style={{ marginBottom: 32 }}>
                   <a
                     href={l.href}

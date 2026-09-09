@@ -11,7 +11,7 @@ export async function generateClientCode(nom: string, prenom: string): Promise<s
     orderBy: { code_Reference: "desc" }
   });
 
-  let nextNum = "100".padStart(3, '0'); // Default to "100" if no previous code exists
+  let nextNum = "100".padStart(3, '0');
 
   if (lastCodeResult?.code_Reference) {
     const numMatch = lastCodeResult.code_Reference.match(/\d+$/)?.[0];
