@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { COLORS, POINTS_BON, VALEUR_BON } from "@/constants";
 import { get } from "http";
-import { addHistoryPoints } from "@/services/clientService";
 
 const C = {
   black: "#000000",

@@ -28,18 +28,18 @@ export async function updateClientPoints(clientId: number, amountToAdd: number) 
     });
 }
 
-export async function addHistoryPoints(
-  clientId: string,
-  pointsAdded: number,
-  reason?: string,
-): Promise<void> {
-  try {
-    await prisma.logs_Points_Fidelite.create({
-      clientCode: clientId,
-      pointsGagnes: pointsAdded,
-      description: reason
-    });
-  } catch (error) {
-    console.error("Erreur lors de l'ajout de l'historique des points:", error);
-  }
-}
+// export async function addHistoryPoints(
+//   clientId: string,
+//   pointsAdded: number,
+//   reason?: string,
+// ): Promise<void> {
+//   try {
+//     await prisma.logs_Points_Fidelite.create({
+//       clientCode: clientId,
+//       pointsGagnes: pointsAdded,
+//       description: reason
+//     });
+//   } catch (error) {
+//     console.error("Erreur lors de l'ajout de l'historique des points:", error);
+//   }
+// }
