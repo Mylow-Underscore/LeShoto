@@ -191,7 +191,7 @@ export const Points = () => {
   const getPts = (c: Client) => c.points || 0;
   const getClient = (id: number) => clients.find((c) => c.id === id);
   const clientCommandeSelectionne = clients.find((c) => c.id === Number(pointsForm.clientId));
-  const bonsDisponibles = Math.max(0, Math.floor(getPts(clientCommandeSelectionne || { points: "0" }) / POINTS_BON));
+  const bonsDisponibles = Math.max(0, Math.floor(getPts(clientCommandeSelectionne ?? { points: 0 } as Client) / POINTS_BON));
   const totalPts = clients.reduce((a, c) => a + getPts(c), 0);
   const totalCA = commandes.filter((c) => c.statut === "recuperee").reduce((a, c) => a + parseFloat(c.total.replace(",", ".").replace("€", "").trim()), 0);
   const [clientSearch, setClientSearch] = useState('');
