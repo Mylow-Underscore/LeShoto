@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+import { updateClientPoints, addHistoryPoints } from "@/lib/services/clientService";
 
 export async function GET() {
   try {
@@ -14,6 +15,9 @@ export async function GET() {
     });
 
     if (!client) return NextResponse.json({ error: "Client introuvable" }, { status: 404 });
+
+    await updateClientPoints(client.id, 0);
+    await addHistoryPoints(client.id, 0, "");
 
     const commandes = await prisma.commande.findMany({
       where: { clientCode: client.code_Reference },

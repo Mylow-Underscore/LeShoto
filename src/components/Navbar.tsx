@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { COLORS, NAV_LINKS, NAV_LINKS_MOBILE } from '@/constants';
+import Link from 'next/link';
 
 interface NavbarProps {
   loading?: boolean;
@@ -37,11 +38,11 @@ export const Navbar: React.FC<NavbarProps> = ({ loading = false }) => {
           borderBottom: '1px solid ' + COLORS.border,
         }}
       >
-        <a href="/" style={{ textDecoration: 'none' }}>
+        <Link href="/" style={{ textDecoration: 'none' }}>
           <span style={{ fontWeight: 900, fontSize: 20, letterSpacing: '0.05em', color: COLORS.white }}>
             LE SHOTO<span style={{ color: COLORS.accent }}>.</span>
           </span>
-        </a>
+        </Link>
 
         <div className="max-md:hidden md:flex cursor-pointer p-2 gap-6 items-center">
           {NAV_LINKS.map((l) => (

@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { COLORS, POINTS_BON, VALEUR_BON } from "@/constants";
-import { get } from "http";
 
 const C = {
   black: "#000000",
@@ -34,6 +33,7 @@ interface Client {
   code: string;
   nomPrenom: string;
   points: number | null;
+  pointsTotal: number;
   bonus: string | null;
   tel: string | null;
   email: string | null;
@@ -80,20 +80,8 @@ export const Dashboard = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [commandes, setCommandes] = useState<Commande[]>([]);
   const [search, setSearch] = useState("");
-  const [form, setForm] = useState({ nom: "", prenom: "", tel: "", email: "" });
-  const [creating, setCreating] = useState(false);
-  const [newCode, setNewCode] = useState<string | null>(null);
-  const [formError, setFormError] = useState("");
   const [updatingStatut, setUpdatingStatut] = useState<number | null>(null);
   const [statutFeedback, setStatutFeedback] = useState<{ id: number; msg: string; pts?: number } | null>(null);
-  const [pointsForm, setPointsForm] = useState({ clientId: "", operation: "ajouter", montant: "", raison: "" });
-  const [pointsResult, setPointsResult] = useState<{ delta: string; nouveauTotal: number; code: string; bonDachatDisponibles: number } | null>(null);
-  const [pointsError, setPointsError] = useState("");
-  const [pointsLoading, setPointsLoading] = useState(false);
-  const [bonsForm, setBonsForm] = useState({ clientId: "", operation: "ajouter", montant: "", raison: "" });
-  const [bonsResult, setBonsResult] = useState<{ delta: string; nouveauTotal: number; code: string; bonDachatDisponibles: number } | null>(null);
-  const [bonsError, setBonsError] = useState("");
-  const [bonsLoading, setBonsLoading] = useState(false);
   const [statutFilter, setStatutFilter] = useState("tous");
   const router = useRouter();
 
@@ -120,19 +108,6 @@ export const Dashboard = () => {
     }).catch(() => router.replace("/login"));
   }, [router, fetchData]);
 
-  const handleCreate = async () => {
-    if (!form.nom.trim() || !form.prenom.trim()) { setFormError("Nom et prénom obligatoires."); return; }
-    setCreating(true); setFormError(""); setNewCode(null);
-    try {
-      const r = await fetch("/api/clients/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      const d = await r.json();
-      if (!r.ok) { setFormError(d.error ?? "Erreur"); setCreating(false); return; }
-      setNewCode(d.code);
-      setForm({ nom: "", prenom: "", tel: "", email: "" });
-      fetchData();
-    } catch { setFormError("Erreur serveur."); }
-    finally { setCreating(false); }
-  };
 
   const handleStatut = async (id: number, statut: string) => {
     setUpdatingStatut(id);
@@ -152,43 +127,10 @@ export const Dashboard = () => {
     setTimeout(() => setStatutFeedback(null), 4000);
   };
 
-  const handlebnosetpoints = async () => {
-    if (!pointsForm.clientId || !pointsForm.montant) { setPointsError("Sélectionne un client et un montant."); return; }
-    setPointsLoading(true); setPointsError(""); setPointsResult(null);
-    try {
-      const r = await fetch("/api/clients/points", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId: parseInt(pointsForm.clientId), operation: pointsForm.operation, montant: pointsForm.montant, raison: pointsForm.raison }),
-      });
-      const d = await r.json();
-      if (!r.ok) { setPointsError(d.error ?? "Erreur"); setPointsLoading(false); return; }
-      setPointsResult(d);
-      setClients((prev) => prev.map((c) => c.id === parseInt(pointsForm.clientId) ? { ...c, points: d.nouveauTotal.toString() } : c));
-      setPointsForm((p) => ({ ...p, montant: "", raison: "" }));
-    } catch { setPointsError("Erreur serveur."); }
-    finally { setPointsLoading(false); }
-
-    if (!bonsForm.clientId || !bonsForm.montant) { setBonsError("Sélectionne un client et un montant."); return; }
-    setBonsLoading(true); setBonsError(""); setBonsResult(null);
-    try {
-      const r = await fetch("/api/clients/bons", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId: parseInt(bonsForm.clientId), operation: bonsForm.operation, montant: bonsForm.montant, raison: bonsForm.raison }),
-      });
-      const d = await r.json();
-      if (!r.ok) { setBonsError(d.error ?? "Erreur"); setBonsLoading(false); return; }
-      setBonsResult(d);
-      setClients((prev) => prev.map((c) => c.id === parseInt(bonsForm.clientId) ? { ...c, points: d.nouveauTotal.toString() } : c));
-      setBonsForm((p) => ({ ...p, montant: "", raison: "" }));
-    } catch { setBonsError("Erreur serveur."); }
-    finally { setBonsLoading(false); }
-  };
-
   const formatDate = (d: string) => new Date(d).toLocaleDateString("fr-FR");
   const formatDateFull = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const getPts = (c: Client) => c.points || 0;
+  const getPtsTotal = (c: Client) => c.pointsTotal || 0;
   const getClient = (id: number) => clients.find((c) => c.id === id);
   const totalPts = clients.reduce((a, c) => a + getPts(c), 0);
   const totalCA = commandes.filter((c) => c.statut === "recuperee").reduce((a, c) => a + parseFloat(c.total.replace(",", ".").replace("€", "").trim()), 0);
@@ -220,14 +162,6 @@ export const Dashboard = () => {
       c.clientCode.toLowerCase().includes(search.toLowerCase()) ||
       String(c.id).includes(search)
     );
-
-  const TABS: { key: Tab; label: string }[] = [
-    { key: "dashboard", label: "Dashboard" },
-    { key: "clients", label: `Clients (${clients.length})` },
-    { key: "commandes en ligne", label: `commandes en ligne (${commandes.length})` },
-    { key: "commandes", label: `Commandes (${commandes.length})` },
-    { key: "points", label: "Points fidélité" },
-  ];
 
   return (
     <>
@@ -283,32 +217,34 @@ export const Dashboard = () => {
                   </button>
                 </div>
 
-                <div style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "24px" }}>
-                  <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 16px" }}>
-                    Top fidélité
-                  </p>
-                  {[...clients]
-                    .sort((a, b) => getPts(b) - getPts(a))
-                    .slice(0, 8)
-                    .map((c, i) => {
-                      const pts = getPts(c);
-                      const maxPts = getPts([...clients].sort((a, b) => getPts(b) - getPts(a))[0] ?? clients[0]);
-                      const pct = maxPts > 0 ? (pts / maxPts) * 100 : 0;
-                      return (
-                        <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                          <span style={{ color: i < 3 ? C.rose : "#444", fontWeight: 900, fontSize: 11, width: 18, textAlign: "right", flexShrink: 0 }}>{i + 1}</span>
-                          <div style={{ flex: 1 }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                              <span style={{ color: C.blanc, fontSize: 12, fontWeight: 600 }}>{c.nomPrenom}</span>
-                              <span style={{ color: C.rose, fontSize: 11, fontWeight: 700 }}>{pts} pts</span>
-                            </div>
-                            <div style={{ background: C.grisMid, borderRadius: 2, height: 3, overflow: "hidden" }}>
-                              <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, delay: i * 0.05 }} style={{ height: "100%", background: `linear-gradient(90deg, ${C.bordeaux}, ${C.rose})` }} />
+                <div style={{ gridTemplateColumns: "1fr", gap: 24 }}>
+                  <div style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "24px" }}>
+                    <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 16px" }}>
+                      Top fidélité
+                    </p>
+                    {[...clients]
+                      .sort((a, b) => getPtsTotal(b) - getPtsTotal(a))
+                      .slice(0, 8)
+                      .map((c, i) => {
+                        const pts = getPtsTotal(c);
+                        const maxPts = getPtsTotal([...clients].sort((a, b) => getPtsTotal(b) - getPtsTotal(a))[0] ?? clients[0]);
+                        const pct = maxPts > 0 ? (pts / maxPts) * 100 : 0;
+                        return (
+                          <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                            <span style={{ color: i < 3 ? C.rose : "#444", fontWeight: 900, fontSize: 11, width: 18, textAlign: "right", flexShrink: 0 }}>{i + 1}</span>
+                            <div style={{ flex: 1 }}>
+                              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
+                                <span style={{ color: C.blanc, fontSize: 12, fontWeight: 600 }}>{c.nomPrenom}</span>
+                                <span style={{ color: C.rose, fontSize: 11, fontWeight: 700 }}>{pts} pts</span>
+                              </div>
+                              <div style={{ background: C.grisMid, borderRadius: 2, height: 3, overflow: "hidden" }}>
+                                <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, delay: i * 0.05 }} style={{ height: "100%", background: `linear-gradient(90deg, ${C.bordeaux}, ${C.rose})` }} />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                  </div>
                 </div>
               </div>
 
@@ -339,32 +275,34 @@ export const Dashboard = () => {
                   </button>
                 </div>
 
-                <div style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "24px" }}>
-                  <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 16px" }}>
-                    Top fidélité
-                  </p>
-                  {[...clients]
-                    .sort((a, b) => getPts(b) - getPts(a))
-                    .slice(0, 8)
-                    .map((c, i) => {
-                      const pts = getPts(c);
-                      const maxPts = getPts([...clients].sort((a, b) => getPts(b) - getPts(a))[0] ?? clients[0]);
-                      const pct = maxPts > 0 ? (pts / maxPts) * 100 : 0;
-                      return (
-                        <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                          <span style={{ color: i < 3 ? C.rose : "#444", fontWeight: 900, fontSize: 11, width: 18, textAlign: "right", flexShrink: 0 }}>{i + 1}</span>
-                          <div style={{ flex: 1 }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                              <span style={{ color: C.blanc, fontSize: 12, fontWeight: 600 }}>{c.nomPrenom}</span>
-                              <span style={{ color: C.rose, fontSize: 11, fontWeight: 700 }}>{pts} pts</span>
-                            </div>
-                            <div style={{ background: C.grisMid, borderRadius: 2, height: 3, overflow: "hidden" }}>
-                              <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, delay: i * 0.05 }} style={{ height: "100%", background: `linear-gradient(90deg, ${C.bordeaux}, ${C.rose})` }} />
+                <div style={{ gridTemplateColumns: "1fr", gap: 24 }}>
+                  <div style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "24px" }}>
+                    <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 16px" }}>
+                      Top fidélité
+                    </p>
+                    {[...clients]
+                      .sort((a, b) => getPtsTotal(b) - getPtsTotal(a))
+                      .slice(0, 8)
+                      .map((c, i) => {
+                        const pts = getPtsTotal(c);
+                        const maxPts = getPtsTotal([...clients].sort((a, b) => getPtsTotal(b) - getPtsTotal(a))[0] ?? clients[0]);
+                        const pct = maxPts > 0 ? (pts / maxPts) * 100 : 0;
+                        return (
+                          <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                            <span style={{ color: i < 3 ? C.rose : "#444", fontWeight: 900, fontSize: 11, width: 18, textAlign: "right", flexShrink: 0 }}>{i + 1}</span>
+                            <div style={{ flex: 1 }}>
+                              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
+                                <span style={{ color: C.blanc, fontSize: 12, fontWeight: 600 }}>{c.nomPrenom}</span>
+                                <span style={{ color: C.rose, fontSize: 11, fontWeight: 700 }}>{pts} pts</span>
+                              </div>
+                              <div style={{ background: C.grisMid, borderRadius: 2, height: 3, overflow: "hidden" }}>
+                                <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, delay: i * 0.05 }} style={{ height: "100%", background: `linear-gradient(90deg, ${C.bordeaux}, ${C.rose})` }} />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                  </div>
                 </div>
               </div>
             </motion.div>

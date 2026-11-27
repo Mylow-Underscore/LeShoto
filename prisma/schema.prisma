@@ -2,34 +2,32 @@ generator client {
   provider = "prisma-client-js"
 }
 
-
 datasource db {
   provider = "mysql"
 }
 
 model Fiche_Client {
-  id              Int        @id @default(autoincrement())
-  nom_Prenom      String     @map("Nom / Prenom")
-  code_Reference  String     @unique @map("Code Référence")
+  id             Int    @id @default(autoincrement())
+  nom_Prenom     String @map("Nom / Prenom")
+  code_Reference String @unique @map("Code Référence")
 
-  
-  points_Fidelite String?    @map("Points Fidélités")
+  points_Fidelite String? @map("Points Fidélités")
 
-  bonus_Acquis    String?    @map("Bonus Acquis")
-  tel             String?    @map("Tel")
-  achats          String?    @map("Achats")
-  email           String?    @map("Email")
+  bonus_Acquis String? @map("Bonus Acquis")
+  tel          String? @map("Tel")
+  achats       String? @map("Achats")
+  email        String? @map("Email")
 
-  level          Int        @default(0)
-  pointsTotal     Int        @default(0)   @map("Points Total") 
+  level       Int @default(0)
+  pointsTotal Int @default(0) @map("Points Total")
 
-  createdAt       DateTime   @default(now()) @map("Created At")
+  createdAt DateTime @default(now()) @map("Created At")
 
   Logs_Points_Fidelite Logs_Points_Fidelite[]
+  paniers              Panier[]
+  commandes            Commande[]
 
-  paniers Panier[]
-
-  commandes Commande[]
+  @@map("Fiche_Client")
 }
 
 model Panier {
@@ -51,18 +49,18 @@ model Panier {
 }
 
 model Commande {
-  id            Int              @id @default(autoincrement())
-  clientCode    String           @map("client_code")
-  clientNom     String           @map("client_nom")
-  clientEmail   String?          @map("client_email")
-  clientTel     String?          @map("client_tel")
-  total         String
-  statut        String           @default("en_attente")
-  lienPaiement  String?          @map("lien_paiement")
-  noteGlobale   String?          @map("note_globale")
-  createdAt     DateTime         @default(now()) @map("created_at")
-  updatedAt     DateTime         @updatedAt @map("updated_at")
-  lignes        CommandeLigne[]
+  id           Int             @id @default(autoincrement())
+  clientCode   String          @map("client_code")
+  clientNom    String          @map("client_nom")
+  clientEmail  String?         @map("client_email")
+  clientTel    String?         @map("client_tel")
+  total        String
+  statut       String          @default("en_attente")
+  lienPaiement String?         @map("lien_paiement")
+  noteGlobale  String?         @map("note_globale")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+  lignes       CommandeLigne[]
 
   client Fiche_Client @relation(fields: [clientCode], references: [code_Reference])
 
@@ -70,15 +68,15 @@ model Commande {
 }
 
 model CommandeLigne {
-  id           Int      @id @default(autoincrement())
-  commandeId   Int      @map("commande_id")
+  id           Int     @id @default(autoincrement())
+  commandeId   Int     @map("commande_id")
   categorie    String
   produit      String
   modele       String?
-  quantite     Int      @default(1)
+  quantite     Int     @default(1)
   prix         String
-  personnalise Boolean  @default(false)
-  noteClient   String?  @map("note_client")
+  personnalise Boolean @default(false)
+  noteClient   String? @map("note_client")
 
   commande Commande @relation(fields: [commandeId], references: [id])
 
@@ -86,12 +84,12 @@ model CommandeLigne {
 }
 
 model Logs_Points_Fidelite {
-  id              Int        @id @default(autoincrement())
-  clientCode      String     @map("client_code")
-  pointsGagnes    Int        @map("points_gagnes")
-  pointsUtilises  Int        @map("points_utilises")
-  description     String?    @map("description")
-  createdAt       DateTime   @default(now()) @map("created_at")
+  id             Int      @id @default(autoincrement())
+  clientCode     String   @map("client_code")
+  pointsGagnes   Int      @map("points_gagnes")
+  pointsUtilises Int      @map("points_utilises")
+  description    String?  @map("description")
+  createdAt      DateTime @default(now()) @map("created_at")
 
   client Fiche_Client @relation(fields: [clientCode], references: [code_Reference])
 

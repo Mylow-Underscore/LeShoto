@@ -81,6 +81,15 @@ export async function PATCH(req: NextRequest) {
               level: niveau,
             },
           });
+
+          await prisma.logs_Points_Fidelite.create({
+            data: {
+              clientCode: client.code_Reference,
+              pointsGagnes,
+              pointsUtilises: 0,
+              description: `Points crédités après récupération de la commande #${commande.id}`,
+            },
+          });
  
           return NextResponse.json({
             success: true,
@@ -107,6 +116,7 @@ export async function PATCH(req: NextRequest) {
         if (client) {
           const current = parseInt(client.points_Fidelite ?? "0", 10) || 0;
           const newPoints = Math.max(0, current - pointsARetirer);
+          const pointsRetires = current - newPoints;
           const currentAchats = parseInt(client.achats ?? "0", 10) || 0;
           const pointsTotal = Math.max(0, (client.pointsTotal ?? 0) - pointsARetirer);
           const niveau = Math.floor(pointsTotal / POINTS_PAR_NIVEAU);
@@ -118,6 +128,15 @@ export async function PATCH(req: NextRequest) {
               achats: Math.max(0, currentAchats - 1).toString(),
               pointsTotal,
               level: niveau,
+            },
+          });
+
+          await prisma.logs_Points_Fidelite.create({
+            data: {
+              clientCode: client.code_Reference,
+              pointsGagnes: 0,
+              pointsUtilises: pointsRetires,
+              description: `Points retirés après changement de statut de la commande #${commande.id}`,
             },
           });
         }

@@ -20,6 +20,7 @@ export async function GET() {
         code: c.code_Reference,
         nomPrenom: c.nom_Prenom,
         points: c.points_Fidelite,
+        pointsTotal: c.pointsTotal,
         bonus: c.bonus_Acquis,
         tel: c.tel,
         email: c.email,

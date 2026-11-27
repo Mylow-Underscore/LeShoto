@@ -3,8 +3,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
-import { COLORS, POINTS_BON, VALEUR_BON } from "@/constants";
-import { get } from "http";
+import { COLORS, POINTS_BON } from "@/constants";
+import { X, FileText } from "lucide-react";
+import { Typography } from "../ui/Typography";
+import { refresh } from "next/cache";
 
 const C = {
   black: "#000000",
@@ -19,15 +21,6 @@ const C = {
   warning: "#F0C040",
   error: "#FF4444",
 };
-
-const STATUT_OPTIONS = [
-  { value: "en_attente",     label: "En attente",      color: C.warning },
-  { value: "confirmee",      label: "Confirmée",        color: C.rose },
-  { value: "en_preparation", label: "En préparation",   color: "#5B8EFF" },
-  { value: "prete",          label: "Prête",            color: C.success },
-  { value: "recuperee",      label: "Récupérée ✓",      color: "#4FD080" },
-  { value: "annulee",        label: "Annulée",          color: C.error },
-];
 
 interface Client {
   id: number;
@@ -136,58 +129,30 @@ export const Clients = () => {
     finally { setCreating(false); }
   };
 
-  const handleStatut = async (id: number, statut: string) => {
-    setUpdatingStatut(id);
-    setStatutFeedback(null);
-    const r = await fetch("/api/commandes/admin", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, statut }),
-    });
-    const data = await r.json();
-    setCommandes((prev) => prev.map((c) => c.id === id ? { ...c, statut } : c));
-    if (data.pointsCredites) {
-      setStatutFeedback({ id, msg: `+${data.pointsCredites} pts crédités à ${data.commande?.clientNom ?? ""}`, pts: data.pointsCredites });
-      fetchData();
+  const handleDelete = async (id: number) => {
+    try {
+      const r = await fetch(`/api/clients/delete`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await r.json();
+
+      if (r.ok) {
+        setPointsError(data.deleted ? "Client supprimé." : "Erreur serveur.");
+        setPointsLoading(false);
+        return data.deleted === true;
+      } else {
+        setPointsError(data.error ?? "Erreur serveur.");
+        setPointsLoading(false);
+        return false;
+      }
+    } catch (err) {
+      console.error("[POINTS] Erreur lors de la suppression:", err);
+      setPointsError("Erreur serveur.");
+      setPointsLoading(false);
+      return false;
     }
-    setUpdatingStatut(null);
-    setTimeout(() => setStatutFeedback(null), 4000);
-  };
-
-  
-
-  const handlebnosetpoints = async () => {
-    if (!pointsForm.clientId || !pointsForm.montant) { setPointsError("Sélectionne un client et un montant."); return; }
-    setPointsLoading(true); setPointsError(""); setPointsResult(null);
-    try {
-      const r = await fetch("/api/clients/points", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId: parseInt(pointsForm.clientId), operation: pointsForm.operation, montant: pointsForm.montant, raison: pointsForm.raison }),
-      });
-      const d = await r.json();
-      if (!r.ok) { setPointsError(d.error ?? "Erreur"); setPointsLoading(false); return; }
-      setPointsResult(d);
-      setClients((prev) => prev.map((c) => c.id === parseInt(pointsForm.clientId) ? { ...c, points: d.nouveauTotal.toString() } : c));
-      setPointsForm((p) => ({ ...p, montant: "", raison: "" }));
-    } catch { setPointsError("Erreur serveur."); }
-    finally { setPointsLoading(false); }
-
-    if (!bonsForm.clientId || !bonsForm.montant) { setBonsError("Sélectionne un client et un montant."); return; }
-    setBonsLoading(true); setBonsError(""); setBonsResult(null);
-    try {
-      const r = await fetch("/api/clients/bons", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId: parseInt(bonsForm.clientId), operation: bonsForm.operation, montant: bonsForm.montant, raison: bonsForm.raison }),
-      });
-      const d = await r.json();
-      if (!r.ok) { setBonsError(d.error ?? "Erreur"); setBonsLoading(false); return; }
-      setBonsResult(d);
-      setClients((prev) => prev.map((c) => c.id === parseInt(bonsForm.clientId) ? { ...c, points: d.nouveauTotal.toString() } : c));
-      setBonsForm((p) => ({ ...p, montant: "", raison: "" }));
-    } catch { setBonsError("Erreur serveur."); }
-    finally { setBonsLoading(false); }
   };
 
   const formatDate = (d: string) => new Date(d).toLocaleDateString("fr-FR");
@@ -219,6 +184,56 @@ export const Clients = () => {
     }
   }, [clientSearch]);
 
+  const [isDeleteMenuOpen, setIsDeleteMenuOpen] = useState(false);
+  const [isModifMenuOpen, setIsModifMenuOpen] = useState(false);
+  const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
+  const [clientToModify, setClientToModify] = useState<Client | null>(null);
+  const [modifForm, setModifForm] = useState({ nomPrenom: "", tel: "", email: "" });
+  const [modifError, setModifError] = useState("");
+  const [modifLoading, setModifLoading] = useState(false);
+
+  const openDeleteMenu = (client: Client) => {
+    setClientToDelete(client);
+    setIsDeleteMenuOpen(true);
+  };
+  const openModifMenu = (client: Client) => {
+    setClientToModify(client);
+    setModifForm({ nomPrenom: "", tel: "", email: "" });
+    setModifError("");
+    setIsModifMenuOpen(true);
+  };
+
+  const handleModify = async () => {
+    if (!clientToModify) return;
+
+    setModifLoading(true);
+    setModifError("");
+    try {
+      const r = await fetch("/api/clients/update", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: clientToModify.id,
+          nomPrenom: modifForm.nomPrenom.trim() || clientToModify.nomPrenom,
+          tel: modifForm.tel.trim() || clientToModify.tel,
+          email: modifForm.email.trim() || clientToModify.email,
+        }),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        setModifError(data.error ?? "Erreur serveur.");
+        return;
+      }
+
+      setIsModifMenuOpen(false);
+      setClientToModify(null);
+      fetchData();
+    } catch {
+      setModifError("Erreur serveur.");
+    } finally {
+      setModifLoading(false);
+    }
+  };
   return (
     <>
         <motion.div key="clients" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} style={{ paddingTop: 32 }}>
@@ -339,18 +354,26 @@ export const Clients = () => {
                 </div>
               </div>
 
-
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
-                <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: 0 }}>
-                  Liste clients ({clients.length})
-                </p>
-                <input 
+              {[{ key: "codeclient", label: "codeclient"}].map((f) => (
+                      <div key={f.key} className="space-y-6">
+                        <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: 0 }}>
+                          Liste clients ({clients.length})
+                        </p>
+                        
+                        <div className="space-y-6">
+                          <input 
                             type="text"
                             placeholder="Rechercher par code ou nom..."
                             value={clientSearch}
-                            onChange={(e) => setClientSearch(e.target.value)}
+                            onChange={(e) => { setClientSearch(e.target.value); setPointsForm((p) => ({ ...p, clientId: "" })); setFormError(""); setNewCode(null);}}
+                            onFocus={(e) => {
+                              if (selectedClientId !== null && e.currentTarget.style.borderColor === C.border) {
+                                e.currentTarget.style.borderColor = C.rose;
+                              }
+                            }}
                             onBlur={(e) => {
                               if (selectedClientId !== null) return;
+                              e.currentTarget.style.borderColor = C.border;
                             }}
                             style={{
                               width: '100%',
@@ -364,38 +387,110 @@ export const Clients = () => {
                               transition: 'border-color 0.3s, background-color 0.3s'
                             }}
                           />
-                {((clients.length >= 2 && clientSearch) ) && (
-                  <p style={{ color: C.gris, fontSize: 11, margin: "6px 0 0", width: "100%" }}>
-                    {"Recherche en cours…"}
-                  </p>
-                )}
-              </div>
+                          {clientSearch && filteredClients.length > 0 && (
+                            <div>
+                              {filteredClients.slice(0, 10).map((c, i) => (
+                                <motion.div key={c.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr", padding: "12px 18px", borderTop: `1px solid ${C.border}`, alignItems: "center", cursor: "default" }} onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = C.grisDark; }} onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = "transparent"; }}>
+                                  <div>
+                                    <p style={{ fontWeight: 700, fontSize: 13, margin: "0 0 2px" }}>{c.nomPrenom}</p>
+                                    {c.email && <p style={{ color: "#444", fontSize: 11, margin: 0 }}>{c.email}</p>}
+                                  </div>
 
-              <div style={{ border: `1px solid ${C.border}` }}>
-                <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", padding: "10px 18px", background: C.grisMid }}>
-                  {["Nom", "Téléphone", "Code", "Depuis"].map((h) => (
-                    <span key={h} style={{ fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase", color: C.gris, fontWeight: 700 }}>{h}</span>
-                  ))}
-                </div>
-                {clients.length === 0 ? (
-                  <div style={{ textAlign: "center", padding: "40px 0", color: C.gris, fontSize: 13 }}>Aucun client trouvé.</div>
-                ) : clients.map((c, i) => {
-                  const pts = getLevel(c);
-                  const bons = Math.floor(pts / POINTS_BON);
-                  return (
-                    <motion.div key={c.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.02 }} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", padding: "12px 18px", borderTop: `1px solid ${C.border}`, alignItems: "center", cursor: "default" }} onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = C.grisDark; }} onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = "transparent"; }}>
-                      <div>
-                        <p style={{ fontWeight: 700, fontSize: 13, margin: "0 0 2px" }}>{c.nomPrenom}</p>
-                        {c.email && <p style={{ color: "#444", fontSize: 11, margin: 0 }}>{c.email}</p>}
+                                  <span style={{ color: COLORS.white, fontWeight: 700, fontSize: 12 }}>{c.tel || "Non renseigné"}</span>
+                                  <span style={{ color: COLORS.gold, fontWeight: 700, fontSize: 12 }}>{c.code}</span>
+                                  <span style={{ color: COLORS.accent, fontSize: 11 }}>{formatDate(c.createdAt)}</span>
+                                  <div className="space-x-2">
+                                    <button onClick={() => openDeleteMenu(c)} className="bg-red-500 p-0.5 border-2" aria-label={`Supprimer ${c.nomPrenom}`}><X /></button>
+                                    <button onClick={() => openModifMenu(c)} className="bg-blue-500 p-0.5 border-2" aria-label={`Modifier ${c.nomPrenom}`}><FileText /></button>
+                                  </div>
+
+                                </motion.div>                                
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
-
-                      <span style={{ color: COLORS.white, fontWeight: 700, fontSize: 12 }}>{c.tel || "Non renseigné"}</span>
-                      <span style={{ color: COLORS.gold, fontWeight: 700, fontSize: 12 }}>{c.code}</span>
-                      <span style={{ color: COLORS.accent, fontSize: 11 }}>{formatDate(c.createdAt)}</span>
-                    </motion.div>
-                  );
-                })}
-              </div>
+                    ))}
+                    <AnimatePresence>
+                      {isDeleteMenuOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, x: '100%' }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: '100%' }}
+                          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                          className="fixed bg-black top-1/2 left-1/3 mx-auto z-50 p-16 border space-y-2"
+                        >
+                          <Typography variant="h4" color="primary">Es-tu sûr de vouloir supprimer {clientToDelete?.nomPrenom} ?</Typography>
+                          <div className="space-x-3">
+                            {clientToDelete && (
+                              <button
+                                onClick={async () => {
+                                  const deleted = await handleDelete(clientToDelete.id);
+                                  if (deleted) {
+                                    setIsDeleteMenuOpen(false);
+                                    setClientToDelete(null);
+                                    fetchData();
+                                  }
+                                }}
+                                className="p-2 bg-green-500 border-2 border-green-800"
+                              >
+                                <Typography variant="body-lg">Oui</Typography>
+                              </button>
+                            )}
+                            <button
+                              onClick={() => { setIsDeleteMenuOpen(false); setClientToDelete(null); }}
+                              className="p-2 bg-red-500 border-2 border-red-800"
+                            >
+                              <Typography variant="body-lg">Non</Typography>
+                            </button>
+                          </div>
+                          
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                    <AnimatePresence>
+                      {isModifMenuOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, x: '100%' }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: '100%' }}
+                          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                          className="fixed bg-black top-1/4 left-1/3 mx-auto z-50 p-16 border space-y-2"
+                        >
+                          <Typography variant="h3" color="primary">Modifier le client</Typography>
+                          {clientToModify && (
+                            <div className="space-y-4">
+                              <p style={{ color: C.gris, margin: 0 }}>Code client : <strong style={{ color: C.blanc }}>{clientToModify.code}</strong></p>
+                              {([
+                                { key: "nomPrenom", label: "Nom et prénom", placeholder: clientToModify.nomPrenom, type: "text" },
+                                { key: "tel", label: "Téléphone", placeholder: clientToModify.tel ?? "Non renseigné", type: "tel" },
+                                { key: "email", label: "Email", placeholder: clientToModify.email ?? "Non renseigné", type: "email" },
+                              ] as const).map((field) => (
+                                <label key={field.key} style={{ display: "block", color: C.gris, fontSize: 12 }}>
+                                  {field.label}
+                                  <input
+                                    type={field.type}
+                                    value={modifForm[field.key]}
+                                    placeholder={field.placeholder}
+                                    onChange={(e) => setModifForm((form) => ({ ...form, [field.key]: e.target.value }))}
+                                    style={{ width: "100%", boxSizing: "border-box", marginTop: 6, padding: "10px 12px", background: C.grisMid, border: `1px solid ${C.border}`, color: C.blanc }}
+                                  />
+                                </label>
+                              ))}
+                              {modifError && <p style={{ color: C.error, margin: 0, fontSize: 12 }}>{modifError}</p>}
+                              <div className="space-x-3">
+                                <button onClick={handleModify} disabled={modifLoading} className="p-2 bg-blue-500 border-2 border-blue-800 disabled:opacity-50">
+                                  <Typography variant="body-lg">{modifLoading ? "Enregistrement…" : "Enregistrer"}</Typography>
+                                </button>
+                                <button onClick={() => { setIsModifMenuOpen(false); setClientToModify(null); }} disabled={modifLoading} className="p-2 bg-red-500 border-2 border-red-800 disabled:opacity-50">
+                                  <Typography variant="body-lg">Annuler</Typography>
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
             </motion.div>
     </>
   );

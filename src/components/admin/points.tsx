@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { COLORS, POINTS_BON, VALEUR_BON } from "@/constants";
-import { get } from "http";
 
 const C = {
   black: "#000000",
@@ -20,20 +19,12 @@ const C = {
   error: "#FF4444",
 };
 
-const STATUT_OPTIONS = [
-  { value: "en_attente",     label: "En attente",      color: C.warning },
-  { value: "confirmee",      label: "Confirmée",        color: C.rose },
-  { value: "en_preparation", label: "En préparation",   color: "#5B8EFF" },
-  { value: "prete",          label: "Prête",            color: C.success },
-  { value: "recuperee",      label: "Récupérée ✓",      color: "#4FD080" },
-  { value: "annulee",        label: "Annulée",          color: C.error },
-];
-
 interface Client {
   id: number;
   code: string;
   nomPrenom: string;
   points: number | null;
+  pointsTotal: number | null;
   bonus: string | null;
   tel: string | null;
   email: string | null;
@@ -62,8 +53,6 @@ interface Commande {
   lignes: CommandeLigne[];
 }
 
-type Tab = "dashboard" | "clients" | "commandes en ligne" | "commandes" | "points";
-
 function StatCard({ label, value, color, sub }: { label: string; value: string | number; color: string; sub?: string }) {
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "20px 22px" }}>
@@ -76,7 +65,6 @@ function StatCard({ label, value, color, sub }: { label: string; value: string |
 
 export const Points = () => {
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const [clients, setClients] = useState<Client[]>([]);
   const [commandes, setCommandes] = useState<Commande[]>([]);
   const [search, setSearch] = useState("");
@@ -86,8 +74,8 @@ export const Points = () => {
   const [formError, setFormError] = useState("");
   const [updatingStatut, setUpdatingStatut] = useState<number | null>(null);
   const [statutFeedback, setStatutFeedback] = useState<{ id: number; msg: string; pts?: number } | null>(null);
-  const [pointsForm, setPointsForm] = useState({ clientId: "", operation: "ajouter", montant: "", raison: "" });
-  const [pointsResult, setPointsResult] = useState<{ delta: string; nouveauTotal: number; code: string; bonDachatDisponibles: number } | null>(null);
+  const [pointsForm, setPointsForm] = useState({ clientId: "", operation: "ajouter", montant: "",pointsTotal: "", raison: "",  });
+  const [pointsResult, setPointsResult] = useState<{ delta: string; nouveauTotal: number; pointsTotal: number; code: string; bonDachatDisponibles: number } | null>(null);
   const [pointsError, setPointsError] = useState("");
   const [pointsLoading, setPointsLoading] = useState(false);
   const [bonsForm, setBonsForm] = useState({ clientId: "", operation: "ajouter", montant: "", raison: "" });
@@ -120,20 +108,6 @@ export const Points = () => {
     }).catch(() => router.replace("/login"));
   }, [router, fetchData]);
 
-  const handleCreate = async () => {
-    if (!form.nom.trim() || !form.prenom.trim()) { setFormError("Nom et prénom obligatoires."); return; }
-    setCreating(true); setFormError(""); setNewCode(null);
-    try {
-      const r = await fetch("/api/clients/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      const d = await r.json();
-      if (!r.ok) { setFormError(d.error ?? "Erreur"); setCreating(false); return; }
-      setNewCode(d.code);
-      setForm({ nom: "", prenom: "", tel: "", email: "" });
-      fetchData();
-    } catch { setFormError("Erreur serveur."); }
-    finally { setCreating(false); }
-  };
-
   const handleStatut = async (id: number, statut: string) => {
     setUpdatingStatut(id);
     setStatutFeedback(null);
@@ -152,19 +126,19 @@ export const Points = () => {
     setTimeout(() => setStatutFeedback(null), 4000);
   };
 
-  const handlebnosetpoints = async () => {
+  const handlebonsetpoints = async () => {
     if (!pointsForm.clientId || !pointsForm.montant) { setPointsError("Sélectionne un client et un montant."); return; }
     setPointsLoading(true); setPointsError(""); setPointsResult(null);
     try {
       const r = await fetch("/api/clients/points", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId: parseInt(pointsForm.clientId), operation: pointsForm.operation, montant: pointsForm.montant, raison: pointsForm.raison }),
+        body: JSON.stringify({ clientId: parseInt(pointsForm.clientId), operation: pointsForm.operation, montant: pointsForm.montant, pointsTotal: pointsForm.pointsTotal, raison: pointsForm.raison }),
       });
       const d = await r.json();
       if (!r.ok) { setPointsError(d.error ?? "Erreur"); setPointsLoading(false); return; }
       setPointsResult(d);
-      setClients((prev) => prev.map((c) => c.id === parseInt(pointsForm.clientId) ? { ...c, points: d.nouveauTotal.toString() } : c));
+      setClients((prev) => prev.map((c) => c.id === parseInt(pointsForm.clientId) ? { ...c, points: d.nouveauTotal.toString()} : c));
       setPointsForm((p) => ({ ...p, montant: "", raison: "" }));
     } catch { setPointsError("Erreur serveur."); }
     finally { setPointsLoading(false); }
@@ -214,22 +188,6 @@ export const Points = () => {
     }
   }, [clientSearch]);
 
-  
-  const filteredCommandes = commandes
-    .filter((c) => statutFilter === "tous" || c.statut === statutFilter)
-    .filter((c) =>
-      c.clientNom.toLowerCase().includes(search.toLowerCase()) ||
-      c.clientCode.toLowerCase().includes(search.toLowerCase()) ||
-      String(c.id).includes(search)
-    );
-
-  const TABS: { key: Tab; label: string }[] = [
-    { key: "dashboard", label: "Dashboard" },
-    { key: "clients", label: `Clients (${clients.length})` },
-    { key: "commandes en ligne", label: `commandes en ligne (${commandes.length})` },
-    { key: "commandes", label: `Commandes (${commandes.length})` },
-    { key: "points", label: "Points fidélité" },
-  ];
 
   return (
     <>
@@ -396,7 +354,7 @@ export const Points = () => {
                     );
                   })()}
 
-                  <motion.button onClick={handlebnosetpoints} disabled={pointsLoading || !pointsForm.clientId || !pointsForm.montant} whileTap={!pointsLoading ? { scale: 0.97 } : {}} style={{ width: "100%", background: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? C.grisMid : pointsForm.operation === "ajouter" ? C.bordeaux : "#3a0000", color: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? "#555" : C.blanc, border: "none", padding: "14px", fontSize: 12, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", cursor: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? "not-allowed" : "pointer", fontFamily: "inherit", transition: "background 0.2s" }}>
+                  <motion.button onClick={handlebonsetpoints} disabled={pointsLoading || !pointsForm.clientId || !pointsForm.montant} whileTap={!pointsLoading ? { scale: 0.97 } : {}} style={{ width: "100%", background: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? C.grisMid : pointsForm.operation === "ajouter" ? C.bordeaux : "#3a0000", color: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? "#555" : C.blanc, border: "none", padding: "14px", fontSize: 12, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", cursor: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? "not-allowed" : "pointer", fontFamily: "inherit", transition: "background 0.2s" }}>
                     {pointsLoading ? "Mise à jour…" : pointsForm.operation === "ajouter" ? `+ Ajouter ${pointsForm.montant || "…"} pts →` : `− Retirer ${pointsForm.montant || "…"} pts →`}
                   </motion.button>
                 </div>
@@ -612,7 +570,7 @@ export const Points = () => {
                     );
                   })()}
 
-                  <motion.button onClick={handlebnosetpoints} disabled={pointsLoading || !pointsForm.clientId || !pointsForm.montant} whileTap={!pointsLoading ? { scale: 0.97 } : {}} style={{ width: "100%", background: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? C.grisMid : pointsForm.operation === "ajouter" ? C.bordeaux : "#3a0000", color: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? "#555" : C.blanc, border: "none", padding: "14px", fontSize: 12, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", cursor: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? "not-allowed" : "pointer", fontFamily: "inherit", transition: "background 0.2s" }}>
+                  <motion.button onClick={handlebonsetpoints} disabled={pointsLoading || !pointsForm.clientId || !pointsForm.montant} whileTap={!pointsLoading ? { scale: 0.97 } : {}} style={{ width: "100%", background: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? C.grisMid : pointsForm.operation === "ajouter" ? C.bordeaux : "#3a0000", color: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? "#555" : C.blanc, border: "none", padding: "14px", fontSize: 12, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", cursor: pointsLoading || !pointsForm.clientId || !pointsForm.montant ? "not-allowed" : "pointer", fontFamily: "inherit", transition: "background 0.2s" }}>
                     {pointsLoading ? "Mise à jour…" : pointsForm.operation === "ajouter" ? `+ Ajouter ${pointsForm.montant || "…"} pts →` : `− Retirer ${pointsForm.montant || "…"} pts →`}
                   </motion.button>
                 </div>

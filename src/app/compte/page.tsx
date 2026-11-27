@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { Footer } from "@/components/footer";
 import { POINTS_BON, VALEUR_BON } from "@/constants";
+import Link from "next/link";
 
 const C = {
   black: "#000000",
@@ -135,15 +136,15 @@ export default function ComptePage() {
   return (
     <div style={{ minHeight: "100vh", background: C.black, fontFamily: "'Helvetica Neue', Arial, sans-serif", color: C.blanc }}>
       <nav style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(0,0,0,0.92)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${C.border}`, padding: "0 32px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <a href="/" style={{ textDecoration: "none", fontWeight: 900, fontSize: 18, color: C.blanc, letterSpacing: "0.05em" }}>
+        <Link href="/" style={{ textDecoration: "none", fontWeight: 900, fontSize: 18, color: C.blanc, letterSpacing: "0.05em" }}>
           Le SHOTO<span style={{ color: C.rose }}>.</span>
-        </a>
+        </Link>
         <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
           {isAdmin && (
-            <a href="/admin" style={{ color: C.rose, textDecoration: "none", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", border: `1px solid ${C.rose}`, padding: "6px 14px" }}>Admin ⚙</a>
+            <a href="/admin" style={{ color: C.rose, textDecoration: "none", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", border: `1px solid ${C.rose}`, padding: "6px 14px" }}>Admin</a>
           )}
           {isCompta && (
-            <a href="/compta" style={{ color: C.success, textDecoration: "none", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", border: `1px solid ${C.success}`, padding: "6px 14px" }}>Compta 💰</a>
+            <a href="/compta" style={{ color: C.success, textDecoration: "none", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", border: `1px solid ${C.success}`, padding: "6px 14px" }}>Comptable</a>
           )}
           {/* <a href="/panier" style={{ color: C.gris, textDecoration: "none", fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>🛒 Panier</a> */}
           {/* <a href="/boutique/coques" style={{ color: C.gris, textDecoration: "none", fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>Boutique</a> */}

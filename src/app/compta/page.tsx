@@ -4,11 +4,11 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { COLORS, POINTS_BON, VALEUR_BON } from "@/constants";
-import { updateClientPoints } from "@/services/clientService";
 import { Typography } from "@/components/ui/Typography";
 
 import { Clients } from "@/components/compta/client";
 import { Dashboard } from "@/components/compta/dashboard";
+import Link from "next/link";
 
 
 const C = {
@@ -112,9 +112,9 @@ export default function AdminPage() {
   return (
     <div style={{ minHeight: "100vh", background: C.black, fontFamily: "'Helvetica Neue', Arial, sans-serif", color: C.blanc }}>
       <nav style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(0,0,0,0.92)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${C.border}`, padding: "0 32px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <a href="/" style={{ textDecoration: "none", fontWeight: 900, fontSize: 18, color: C.blanc, letterSpacing: "0.05em" }}>
+        <Link href="/" style={{ textDecoration: "none", fontWeight: 900, fontSize: 18, color: C.blanc, letterSpacing: "0.05em" }}>
           LE SHOTO<span style={{ color: C.rose }}>.</span>
-        </a>
+        </Link>
         <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
           <a href="/compte" style={{ color: C.gris, textDecoration: "none", fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>Mon compte</a>
           <motion.button  whileTap={{ scale: 0.95 }} style={{ background: C.grisDark, border: `1px solid ${C.border}`, color: C.gris, padding: "6px 14px", fontSize: 11, cursor: "pointer", fontFamily: "inherit", letterSpacing: "0.1em", textTransform: "uppercase" }}>↻</motion.button>

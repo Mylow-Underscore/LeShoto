@@ -73,6 +73,15 @@ export async function POST(req: NextRequest) {
         },
       });
 
+      await tx.logs_Points_Fidelite.create({
+        data: {
+          clientCode: client.code_Reference,
+          pointsGagnes: pointsCredites,
+          pointsUtilises: 0,
+          description: `Points crédités pour une commande sur place #${commande.id}`,
+        },
+      });
+
       return { client, commande, pointsFidelite, pointsTotal, niveau };
     });
 

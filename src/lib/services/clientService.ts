@@ -3,11 +3,9 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-
 export const calculateLevel = (points: number): number => {
   return Math.floor(points / 1000);
 };
-
 
 export async function updateClientPoints(clientId: number, amountToAdd: number) {
     const currentClient = await prisma.fiche_Client.findUnique({
@@ -29,7 +27,7 @@ export async function updateClientPoints(clientId: number, amountToAdd: number) 
 }
 
 // export async function addHistoryPoints(
-//   clientId: string,
+//   clientId: number,
 //   pointsAdded: number,
 //   reason?: string,
 // ): Promise<void> {
@@ -43,3 +41,15 @@ export async function updateClientPoints(clientId: number, amountToAdd: number) 
 //     console.error("Erreur lors de l'ajout de l'historique des points:", error);
 //   }
 // }
+
+export async function addHistoryPoints(clientId: number, pointsAdded: number, reason?: string): Promise<void> {
+  try {
+    await prisma.logs_Points_Fidelite.create({
+      clientCode: clientId,
+      pointsGagnes: pointsAdded,
+      description: reason
+    });
+  } catch (error) {
+    console.error("Erreur lors de l'ajout de l'historique des points:", error);
+  }
+}

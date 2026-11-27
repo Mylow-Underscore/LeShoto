@@ -310,13 +310,13 @@ function Infos() {
                   <h4 style={{ fontWeight: 800, fontSize: 13, letterSpacing: "0.25em", textTransform: "uppercase", color: COLORS.muted, marginBottom: 24 }}>Contact & Réseaux</h4>
                   <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
                     {[
-                      { label: "📞 Téléphone", href: "tel:0633870964", handle: "06 33 87 09 64" },
-                      { label: "✉️ Email", href: "mailto:leshotomangashop@gmail.com", handle: "leshotomangashop@gmail.com" },
+                      { label: "Téléphone", href: "tel:0633870964", handle: "06 33 87 09 64" },
+                      { label: "Email", href: "mailto:leshotomangashop@gmail.com", handle: "leshotomangashop@gmail.com" },
                       { label: "Instagram", href: "https://www.instagram.com/leshoto_mangacafe/", handle: "@leshoto_mangacafe" },
                       { label: "TikTok", href: "https://www.tiktok.com/@leshoto_mangacafe", handle: "@leshoto_mangacafe" },
                       { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61586734014038", handle: "Le Shoto Manga Café" },
                     ].map((s) => (
-                      <motion.a key={s.label} href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" whileHover={{ x: 8, color: COLORS.accent }} transition={{ duration: 0.2 }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 20px", border: `1px solid ${COLORS.border}`, textDecoration: "none", color: COLORS.white }}>
+                      <motion.a key={s.label} href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} className="space-x-4" rel="noopener noreferrer" whileHover={{ x: 8, color: COLORS.accent }} transition={{ duration: 0.2 }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 20px", border: `1px solid ${COLORS.border}`, textDecoration: "none", color: COLORS.white }}>
                         <span style={{ fontWeight: 700, fontSize: 14 }}>{s.label}</span>
                         <span style={{ color: COLORS.muted, fontSize: 13 }}>{s.handle} →</span>
                       </motion.a>
@@ -361,13 +361,13 @@ function InfosMobile() {
                   <h4 style={{ fontWeight: 800, fontSize: 13, letterSpacing: "0.25em", textTransform: "uppercase", color: COLORS.muted, marginBottom: 24 }}>Contact & Réseaux</h4>
                   <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
                     {[
-                      { label: "📞 Téléphone", href: "tel:0633870964", handle: "06 33 87 09 64" },
-                      { label: "✉️ Email", href: "mailto:leshotomangashop@gmail.com", handle: "leshotomangashop@gmail.com" },
+                      { label: "Téléphone", href: "tel:0633870964", handle: "06 33 87 09 64" },
+                      { label: "Email", href: "mailto:leshotomangashop@gmail.com", handle: "leshotomangashop@gmail.com" },
                       { label: "Instagram", href: "https://www.instagram.com/leshoto_mangacafe/", handle: "@leshoto_mangacafe" },
                       { label: "TikTok", href: "https://www.tiktok.com/@leshoto_mangacafe", handle: "@leshoto_mangacafe" },
                       { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61586734014038", handle: "Le Shoto Manga Café" },
                     ].map((s) => (
-                      <motion.a key={s.label} href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" whileHover={{ x: 8, color: COLORS.accent }} transition={{ duration: 0.2 }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 20px", border: `1px solid ${COLORS.border}`, textDecoration: "none", color: COLORS.white }}>
+                      <motion.a key={s.label} href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} className="space-x-4" rel="noopener noreferrer" whileHover={{ x: 8, color: COLORS.accent }} transition={{ duration: 0.2 }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 20px", border: `1px solid ${COLORS.border}`, textDecoration: "none", color: COLORS.white }}>
                         <span style={{ fontWeight: 700, fontSize: 14 }}>{s.label}</span>
                         <span style={{ color: COLORS.muted, fontSize: 13 }}>{s.handle} →</span>
                       </motion.a>

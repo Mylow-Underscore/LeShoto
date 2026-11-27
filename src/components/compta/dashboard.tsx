@@ -20,20 +20,12 @@ const C = {
   error: "#FF4444",
 };
 
-const STATUT_OPTIONS = [
-  { value: "en_attente",     label: "En attente",      color: C.warning },
-  { value: "confirmee",      label: "Confirmée",        color: C.rose },
-  { value: "en_preparation", label: "En préparation",   color: "#5B8EFF" },
-  { value: "prete",          label: "Prête",            color: C.success },
-  { value: "recuperee",      label: "Récupérée ✓",      color: "#4FD080" },
-  { value: "annulee",        label: "Annulée",          color: C.error },
-];
-
 interface Client {
   id: number;
   code: string;
   nomPrenom: string;
   points: number | null;
+  pointsTotal: number | null;
   bonus: string | null;
   tel: string | null;
   email: string | null;
@@ -76,16 +68,9 @@ function StatCard({ label, value, color, sub }: { label: string; value: string |
 
 export const Dashboard = () => {
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const [clients, setClients] = useState<Client[]>([]);
   const [commandes, setCommandes] = useState<Commande[]>([]);
-  const [search, setSearch] = useState("");
   const [form, setForm] = useState({ nom: "", prenom: "", tel: "", email: "" });
-  const [creating, setCreating] = useState(false);
-  const [newCode, setNewCode] = useState<string | null>(null);
-  const [formError, setFormError] = useState("");
-  const [updatingStatut, setUpdatingStatut] = useState<number | null>(null);
-  const [statutFeedback, setStatutFeedback] = useState<{ id: number; msg: string; pts?: number } | null>(null);
   const [pointsForm, setPointsForm] = useState({ clientId: "", operation: "ajouter", montant: "", raison: "" });
   const [pointsResult, setPointsResult] = useState<{ delta: string; nouveauTotal: number; code: string; bonDachatDisponibles: number } | null>(null);
   const [pointsError, setPointsError] = useState("");
@@ -94,7 +79,6 @@ export const Dashboard = () => {
   const [bonsResult, setBonsResult] = useState<{ delta: string; nouveauTotal: number; code: string; bonDachatDisponibles: number } | null>(null);
   const [bonsError, setBonsError] = useState("");
   const [bonsLoading, setBonsLoading] = useState(false);
-  const [statutFilter, setStatutFilter] = useState("tous");
   const router = useRouter();
 
   const fetchData = useCallback(async () => {
@@ -156,17 +140,9 @@ export const Dashboard = () => {
   const formatDate = (d: string) => new Date(d).toLocaleDateString("fr-FR");
   const formatDateFull = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const getPts = (c: Client) => c.points || 0;
+  const getPtsTotal = (c: Client) => c.pointsTotal || 0;
   const getClient = (id: number) => clients.find((c) => c.id === id);
   const totalPts = clients.reduce((a, c) => a + getPts(c), 0);
-
-
-  const TABS: { key: Tab; label: string }[] = [
-    { key: "dashboard", label: "Dashboard" },
-    { key: "clients", label: `Clients (${clients.length})` },
-    { key: "commandes en ligne", label: `commandes en ligne (${commandes.length})` },
-    { key: "commandes", label: `Commandes (${commandes.length})` },
-    { key: "points", label: "Points fidélité" },
-  ];
 
   return (
     <>
@@ -181,18 +157,16 @@ export const Dashboard = () => {
               </div>
 
               <div className="max-md:hidden md:grid relative" style={{ gridTemplateColumns: "1fr", gap: 24 }}>
-                
-
                 <div style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "24px" }}>
                   <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 16px" }}>
                     Top fidélité
                   </p>
                   {[...clients]
-                    .sort((a, b) => getPts(b) - getPts(a))
+                    .sort((a, b) => getPtsTotal(b) - getPtsTotal(a))
                     .slice(0, 8)
                     .map((c, i) => {
-                      const pts = getPts(c);
-                      const maxPts = getPts([...clients].sort((a, b) => getPts(b) - getPts(a))[0] ?? clients[0]);
+                      const pts = getPtsTotal(c);
+                      const maxPts = getPtsTotal([...clients].sort((a, b) => getPtsTotal(b) - getPtsTotal(a))[0] ?? clients[0]);
                       const pct = maxPts > 0 ? (pts / maxPts) * 100 : 0;
                       return (
                         <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
@@ -215,40 +189,14 @@ export const Dashboard = () => {
               <div className="max-md:grid md:hidden" style={{ gridTemplateColumns: "1fr", gap: 24 }}>
                 <div style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "24px" }}>
                   <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 16px" }}>
-                    Dernières commandes
-                  </p>
-                  {commandes.slice(0, 6).map((c) => {
-                    const s = STATUT_OPTIONS.find((s) => s.value === c.statut);
-                    return (
-                      <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: `1px solid ${C.border}` }}>
-                        <div>
-                          <p style={{ color: C.blanc, fontSize: 13, fontWeight: 700, margin: "0 0 2px" }}>{c.clientNom} <span style={{ color: C.gris, fontWeight: 400 }}>#{c.id}</span></p>
-                          <p style={{ color: "#444", fontSize: 11, margin: 0 }}>{formatDate(c.createdAt)}</p>
-                        </div>
-                        <div style={{ textAlign: "right" }}>
-                          <p style={{ color: C.rose, fontWeight: 900, fontSize: 14, margin: "0 0 2px" }}>{c.total}</p>
-                          <span style={{ background: `${s?.color ?? C.gris}20`, color: s?.color ?? C.gris, fontSize: 9, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", padding: "2px 8px" }}>
-                            {s?.label ?? c.statut}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  <button onClick={() => setActiveTab("commandes")} style={{ marginTop: 14, background: "none", border: "none", color: C.rose, fontSize: 11, cursor: "pointer", fontFamily: "inherit", letterSpacing: "0.1em", textTransform: "uppercase", padding: 0, fontWeight: 700 }}>
-                    Voir tout →
-                  </button>
-                </div>
-
-                <div style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "24px" }}>
-                  <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 16px" }}>
                     Top fidélité
                   </p>
                   {[...clients]
-                    .sort((a, b) => getPts(b) - getPts(a))
+                    .sort((a, b) => getPtsTotal(b) - getPtsTotal(a))
                     .slice(0, 8)
                     .map((c, i) => {
-                      const pts = getPts(c);
-                      const maxPts = getPts([...clients].sort((a, b) => getPts(b) - getPts(a))[0] ?? clients[0]);
+                      const pts = getPtsTotal(c);
+                      const maxPts = getPtsTotal([...clients].sort((a, b) => getPtsTotal(b) - getPtsTotal(a))[0] ?? clients[0]);
                       const pct = maxPts > 0 ? (pts / maxPts) * 100 : 0;
                       return (
                         <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
