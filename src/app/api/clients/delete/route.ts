@@ -10,7 +10,15 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Non connecté" }, { status: 401 });
     }
 
+    if (!session.isAdmin) {
+      return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
+    }
+
     const { id } = await req.json();
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return NextResponse.json({ error: "Identifiant client invalide" }, { status: 400 });
+    }
 
     const client = await prisma.fiche_Client.findUnique({
       where: { id },
@@ -21,8 +29,6 @@ export async function DELETE(req: NextRequest) {
     }
 
     await prisma.fiche_Client.delete({ where: { id } });
-
-    const count = await prisma.fiche_Client.count({ where: { id } });
 
     return NextResponse.json({ success: true, id: client.id, deleted: true });
   } catch (error) {

@@ -6,17 +6,25 @@ datasource db {
   provider = "mysql"
 }
 
+enum CommandeStatut {
+  en_attente
+  confirmee
+  en_preparation
+  prete
+  recuperee
+  annulee
+}
+
 model Fiche_Client {
   id             Int    @id @default(autoincrement())
   nom_Prenom     String @map("Nom / Prenom")
   code_Reference String @unique @map("Code Référence")
 
-  points_Fidelite String? @map("Points Fidélités")
-
-  bonus_Acquis String? @map("Bonus Acquis")
-  tel          String? @map("Tel")
-  achats       String? @map("Achats")
-  email        String? @map("Email")
+  points_Fidelite Int @default(0) @map("Points Fidélités")
+  bonus_Acquis    Int @default(0) @map("Bonus Acquis")
+  tel             String? @map("Tel")
+  achats          Int @default(0) @map("Achats")
+  email           String? @map("Email")
 
   level       Int @default(0)
   pointsTotal Int @default(0) @map("Points Total")
@@ -37,7 +45,7 @@ model Panier {
   produit      String
   modele       String?
   quantite     Int      @default(1)
-  prix         String
+  prix         Int
   personnalise Boolean  @default(false)
   imageUrl     String?  @map("image_url")
   noteClient   String?  @map("note_client")
@@ -45,25 +53,28 @@ model Panier {
 
   client Fiche_Client @relation(fields: [clientCode], references: [code_Reference])
 
+  @@index([clientCode])
   @@map("Panier")
 }
 
 model Commande {
-  id           Int             @id @default(autoincrement())
-  clientCode   String          @map("client_code")
-  clientNom    String          @map("client_nom")
-  clientEmail  String?         @map("client_email")
-  clientTel    String?         @map("client_tel")
-  total        String
-  statut       String          @default("en_attente")
-  lienPaiement String?         @map("lien_paiement")
-  noteGlobale  String?         @map("note_globale")
-  createdAt    DateTime        @default(now()) @map("created_at")
-  updatedAt    DateTime        @updatedAt @map("updated_at")
-  lignes       CommandeLigne[]
+  id             Int             @id @default(autoincrement())
+  clientCode     String          @map("client_code")
+  clientNom      String          @map("client_nom")
+  clientEmail    String?         @map("client_email")
+  clientTel      String?         @map("client_tel")
+  total          Int
+  statut         CommandeStatut  @default(en_attente)
+  lienPaiement   String?         @map("lien_paiement")
+  noteGlobale    String?         @map("note_globale")
+  idempotencyKey String?         @unique @map("idempotency_key")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  lignes         CommandeLigne[]
 
   client Fiche_Client @relation(fields: [clientCode], references: [code_Reference])
 
+  @@index([clientCode, createdAt])
   @@map("Commande")
 }
 
@@ -74,11 +85,11 @@ model CommandeLigne {
   produit      String
   modele       String?
   quantite     Int     @default(1)
-  prix         String
+  prix         Int
   personnalise Boolean @default(false)
   noteClient   String? @map("note_client")
 
-  commande Commande @relation(fields: [commandeId], references: [id])
+  commande Commande @relation(fields: [commandeId], references: [id], onDelete: Cascade)
 
   @@map("CommandeLigne")
 }
@@ -93,5 +104,6 @@ model Logs_Points_Fidelite {
 
   client Fiche_Client @relation(fields: [clientCode], references: [code_Reference])
 
+  @@index([clientCode, createdAt])
   @@map("Logs_Points_Fidelite")
 }

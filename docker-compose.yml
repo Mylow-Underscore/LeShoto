@@ -1,17 +1,19 @@
-version: '3.8'
-
 services:
   leshoto:
     build:
       context: .
       dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3103"
     ports:
       - "3103:3103"
-    environment:
-      - NODE_ENV=production
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3103"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3103/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 30s
       timeout: 10s
       retries: 3

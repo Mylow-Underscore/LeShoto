@@ -5,35 +5,44 @@
   "scripts": {
     "dev": "next dev -p 3103",
     "build": "next build",
-    "start": "next start -p 3103",
-    "lint": "eslint"
+    "start": "node -e \"process.env.PORT=process.env.PORT||'3103';process.env.HOSTNAME=process.env.HOSTNAME||'0.0.0.0';require('./.next/standalone/server.js')\"",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prisma:generate": "prisma generate"
   },
   "dependencies": {
-    "@prisma/adapter-mariadb": "^7.8.0",
-    "@prisma/client": "^7.10.0",
-    "@types/nodemailer": "^8.0.1",
+    "@prisma/adapter-mariadb": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "clsx": "^2.1.1",
     "dotenv": "^17.4.2",
     "iron-session": "^8.0.4",
     "lucide-react": "^1.80.0",
     "motion": "^12.42.2",
-    "mysql2": "^3.23.0",
-    "next": "16.2.6",
-    "next-sitemap": "^4.2.3",
-    "nodemailer": "^9.0.3",
-    "prisma": "^7.10.0",
-    "prisma-binding": "^2.3.16",
+    "mysql2": "^3.26.0",
+    "next": "16.4.6",
+    "nodemailer": "^10.6.2",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "16.4.6",
+    "prisma": "^7.10.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "baseline-browser-mapping": "2.11.0",
+    "cross-spawn": "7.1.0",
+    "fast-uri": "3.1.9",
+    "source-map-js": "1.2.2"
   }
 }

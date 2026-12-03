@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getSession, PanierSessionItem } from "@/lib/session";
+import { formatPrice, getProductById } from "@/lib/catalog";
+
+// The encrypted session itself is a browser cookie: keep the payload well below
+// the usual 4 KB cookie limit.
+const MAX_CART_ITEMS = 10;
+const MAX_ITEM_QUANTITY = 20;
+
+function getPanier(session: { panier?: PanierSessionItem[] }) {
+  return Array.isArray(session.panier) ? session.panier : [];
+}
 
 export async function GET() {
   try {
@@ -8,11 +17,7 @@ export async function GET() {
     if (!session.isLoggedIn || !session.code) {
       return NextResponse.json({ error: "Non connecté" }, { status: 401 });
     }
-    const items = await prisma.panier.findMany({
-      where: { clientCode: session.code },
-      orderBy: { createdAt: "asc" },
-    });
-    return NextResponse.json({ items });
+    return NextResponse.json({ items: getPanier(session) });
   } catch (e) {
     console.error(e);
     return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
@@ -26,23 +31,34 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Connecte-toi pour ajouter au panier." }, { status: 401 });
     }
     const body = await req.json();
-    const { categorie, produit, modele, quantite, prix, personnalise, noteClient } = body;
-    if (!produit || !prix || !categorie) {
-      return NextResponse.json({ error: "Informations manquantes." }, { status: 400 });
+    const { productId, modele, quantite, noteClient } = body;
+    const product = getProductById(productId);
+    const normalizedQuantity = quantite === undefined ? 1 : quantite;
+
+    if (!product) {
+      return NextResponse.json({ error: "Produit invalide." }, { status: 400 });
     }
-    const item = await prisma.panier.create({
-      data: {
-        clientCode: session.code,
-        categorie,
-        produit,
-        modele: modele ?? null,
-        quantite: quantite ?? 1,
-        prix,
-        personnalise: personnalise ?? false,
-        noteClient: noteClient ?? null,
-      },
-    });
-    const count = await prisma.panier.count({ where: { clientCode: session.code } });
+    if (!Number.isInteger(normalizedQuantity) || normalizedQuantity < 1 || normalizedQuantity > MAX_ITEM_QUANTITY) {
+      return NextResponse.json({ error: `La quantité doit être comprise entre 1 et ${MAX_ITEM_QUANTITY}.` }, { status: 400 });
+    }
+    const items = getPanier(session);
+    if (items.length >= MAX_CART_ITEMS) {
+      return NextResponse.json({ error: "Le panier est limité à 10 articles." }, { status: 400 });
+    }
+    const item: PanierSessionItem = {
+      id: crypto.randomUUID(),
+      productId: product.id,
+      categorie: product.category,
+      produit: product.name,
+      modele: typeof modele === "string" ? modele.trim() || null : null,
+      quantite: normalizedQuantity,
+      prix: formatPrice(product.priceCents),
+      personnalise: Boolean(product.customizable),
+      noteClient: typeof noteClient === "string" ? noteClient.trim() || null : null,
+    };
+    session.panier = [...items, item];
+    await session.save();
+    const count = session.panier.length;
     return NextResponse.json({ success: true, item, count });
   } catch (e) {
     console.error(e);
@@ -57,17 +73,17 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Non connecté" }, { status: 401 });
     }
     const { id, quantite } = await req.json();
-    if (!id || !quantite || quantite < 1) {
+    if (typeof id !== "string" || !Number.isInteger(quantite) || quantite < 1 || quantite > MAX_ITEM_QUANTITY) {
       return NextResponse.json({ error: "Paramètres invalides." }, { status: 400 });
     }
-    const item = await prisma.panier.findUnique({ where: { id } });
-    if (!item || item.clientCode !== session.code) {
+    const items = getPanier(session);
+    const itemIndex = items.findIndex((item) => item.id === id);
+    if (itemIndex === -1) {
       return NextResponse.json({ error: "Item introuvable." }, { status: 404 });
     }
-    const updated = await prisma.panier.update({
-      where: { id },
-      data: { quantite },
-    });
+    const updated = { ...items[itemIndex], quantite };
+    session.panier = items.map((item, index) => index === itemIndex ? updated : item);
+    await session.save();
     return NextResponse.json({ success: true, item: updated });
   } catch (e) {
     console.error(e);
@@ -82,12 +98,16 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Non connecté" }, { status: 401 });
     }
     const { id } = await req.json();
-    const item = await prisma.panier.findUnique({ where: { id } });
-    if (!item || item.clientCode !== session.code) {
+    if (typeof id !== "string") {
+      return NextResponse.json({ error: "Paramètres invalides." }, { status: 400 });
+    }
+    const items = getPanier(session);
+    if (!items.some((item) => item.id === id)) {
       return NextResponse.json({ error: "Item introuvable." }, { status: 404 });
     }
-    await prisma.panier.delete({ where: { id } });
-    const count = await prisma.panier.count({ where: { clientCode: session.code } });
+    session.panier = items.filter((item) => item.id !== id);
+    await session.save();
+    const count = session.panier.length;
     return NextResponse.json({ success: true, count });
   } catch (e) {
     console.error(e);

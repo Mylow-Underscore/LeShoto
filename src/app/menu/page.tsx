@@ -5,8 +5,6 @@ import {
   motion,
   useScroll,
   useTransform,
-  useInView,
-  AnimatePresence,
   MotionValue,
 } from "motion/react";
 import { Navbar } from "@/components/Navbar";
@@ -15,17 +13,14 @@ import { Footer } from "@/components/footer";
 
 import { COLORS, MENU_ITEMS } from "@/constants";
 import { HalftonePattern } from "@/components/ui/elements/HalftonePattern";
-import WavingCharacter from "@/components/characters/wavingCharacter";
 import WavingCharacter2 from "@/components/characters/wavingcharacter2";
-import WavingCharacter3 from "@/components/characters/wavingcharacter3";
 
 
 function useViewportWidth() {
-  const [vw, setVw] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth : 1440
-  );
+  const [vw, setVw] = useState(1440);
   useEffect(() => {
     const onResize = () => setVw(window.innerWidth);
+    onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -83,7 +78,7 @@ function MenuBoissons() {
         <HalftonePattern />
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 10, padding: "48px 80px 0", background: `linear-gradient(to bottom, ${COLORS.deepInk} 70%, transparent)` }}>
           <p style={{ color: COLORS.accent, fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 8px" }}>— La carte </p>
-          <h2 style={{ fontSize: "clamp(28px, 3.5vw, 52px)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "-0.02em", margin: 0 }}>Ce qu'on sert chez Le Shoto.</h2>
+          <h2 style={{ fontSize: "clamp(28px, 3.5vw, 52px)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "-0.02em", margin: 0 }}>Ce qu&apos;on sert chez Le Shoto.</h2>
         </div>
         <motion.div style={{ display: "flex", flexDirection: "row", width: `${total * 100}vw`, height: "100vh", x, alignItems: "center", willChange: "transform" }}>
           {MENU_ITEMS.map((section, si) => (
@@ -137,7 +132,7 @@ function MenuBoissonsMobile() {
         <HalftonePattern />
         <div style={{ position: "relative", top: 0, left: 0, right: 0, zIndex: 10, padding: "12px 20px 0", background: `linear-gradient(to bottom, ${COLORS.deepInk} 70%, transparent)` }}>
           <p style={{ color: COLORS.accent, fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 8px" }}>— La carte </p>
-          <h2 style={{ fontSize: "clamp(28px, 3.5vw, 52px)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "-0.02em", margin: 0 }}>Ce qu'on sert chez Le Shoto.</h2>
+          <h2 style={{ fontSize: "clamp(28px, 3.5vw, 52px)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "-0.02em", margin: 0 }}>Ce qu&apos;on sert chez Le Shoto.</h2>
         </div>
         <motion.div style={{ display: "flex", flexDirection: "column", alignItems: "center", willChange: "transform" }}>
           {MENU_ITEMS.map((section, si) => (

@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Vérifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Valeur factice exigée par prisma.config.ts ; aucune base n'est contactée.
+      DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/ci
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+      - name: Installer Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Installer les dépendances verrouillées
+        run: npm ci
+      - name: Générer le client Prisma
+        run: npx prisma generate
+      - name: Vérifier les types
+        run: npm run typecheck
+      - name: Analyser le code
+        run: npm run lint
+      - name: Exécuter les tests
+        run: npm run test
+      - name: Construire l’application
+        run: npm run build

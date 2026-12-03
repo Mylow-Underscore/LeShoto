@@ -1,221 +1,49 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { useRouter } from "next/navigation";
-import { COLORS, POINTS_BON, VALEUR_BON } from "@/constants";
-import { get } from "http";
-
-const C = {
-  black: "#000000",
-  rose: "#FF66C4",
-  bordeaux: "#80004E",
-  gris: "#BFBFBF",
-  blanc: "#FFFFFF",
-  grisDark: "#111111",
-  grisMid: "#1A1A1A",
-  border: "#222222",
-  success: "#4FD080",
-  warning: "#F0C040",
-  error: "#FF4444",
-};
-
-interface Client {
-  id: number;
-  code: string;
-  nomPrenom: string;
-  points: number | null;
-  pointsTotal: number | null;
-  bonus: string | null;
-  tel: string | null;
-  email: string | null;
-  achats: string | null;
-  createdAt: string;
-}
-
-interface CommandeLigne {
-  produit: string;
-  modele: string | null;
-  quantite: number;
-  prix: string;
-  noteClient: string | null;
-}
-
-interface Commande {
-  id: number;
-  clientCode: string;
-  clientNom: string;
-  clientEmail: string | null;
-  clientTel: string | null;
-  total: string;
-  statut: string;
-  noteGlobale: string | null;
-  createdAt: string;
-  lignes: CommandeLigne[];
-}
-
-type Tab = "dashboard" | "clients" | "commandes en ligne" | "commandes" | "points";
-
-function StatCard({ label, value, color, sub }: { label: string; value: string | number; color: string; sub?: string }) {
-  return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "20px 22px" }}>
-      <p style={{ color: C.gris, fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", margin: "0 0 6px" }}>{label}</p>
-      <p style={{ color, fontWeight: 900, fontSize: 30, margin: "0 0 2px", letterSpacing: "-0.02em" }}>{value}</p>
-      {sub && <p style={{ color: "#444", fontSize: 11, margin: 0 }}>{sub}</p>}
-    </motion.div>
-  );
-}
+import { motion } from "motion/react";
+import { useComptaData } from "@/components/compta/ComptaDataProvider";
+import { C, DataState, StatCard } from "@/components/admin/ui";
+import { POINTS_BON, VALEUR_BON } from "@/constants";
 
 export const Dashboard = () => {
-  const [loading, setLoading] = useState(true);
-  const [clients, setClients] = useState<Client[]>([]);
-  const [commandes, setCommandes] = useState<Commande[]>([]);
-  const [form, setForm] = useState({ nom: "", prenom: "", tel: "", email: "" });
-  const [pointsForm, setPointsForm] = useState({ clientId: "", operation: "ajouter", montant: "", raison: "" });
-  const [pointsResult, setPointsResult] = useState<{ delta: string; nouveauTotal: number; code: string; bonDachatDisponibles: number } | null>(null);
-  const [pointsError, setPointsError] = useState("");
-  const [pointsLoading, setPointsLoading] = useState(false);
-  const [bonsForm, setBonsForm] = useState({ clientId: "", operation: "ajouter", montant: "", raison: "" });
-  const [bonsResult, setBonsResult] = useState<{ delta: string; nouveauTotal: number; code: string; bonDachatDisponibles: number } | null>(null);
-  const [bonsError, setBonsError] = useState("");
-  const [bonsLoading, setBonsLoading] = useState(false);
-  const router = useRouter();
+  const { clients, loading, error, refresh } = useComptaData();
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [cr] = await Promise.all([
-        fetch("/api/clients"),
-      ]);
-      if (cr.ok) { const d = await cr.json(); setClients(d.clients ?? []); }
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  if (loading || error) return <DataState loading={loading} error={error} onRetry={refresh} />;
 
-  useEffect(() => {
-    fetch("/api/auth/me").then(async (r) => {
-      if (!r.ok) { router.replace("/login"); return; }
-      const d = await r.json();
-      if (!d.isCompta) { router.replace("/compte"); return; }
-      fetchData();
-    }).catch(() => router.replace("/login"));
-  }, [router, fetchData]);
-
-
-  const handlebnosetpoints = async () => {
-    if (!pointsForm.clientId || !pointsForm.montant) { setPointsError("Sélectionne un client et un montant."); return; }
-    setPointsLoading(true); setPointsError(""); setPointsResult(null);
-    try {
-      const r = await fetch("/api/clients/points", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId: parseInt(pointsForm.clientId), operation: pointsForm.operation, montant: pointsForm.montant, raison: pointsForm.raison }),
-      });
-      const d = await r.json();
-      if (!r.ok) { setPointsError(d.error ?? "Erreur"); setPointsLoading(false); return; }
-      setPointsResult(d);
-      setClients((prev) => prev.map((c) => c.id === parseInt(pointsForm.clientId) ? { ...c, points: d.nouveauTotal.toString() } : c));
-      setPointsForm((p) => ({ ...p, montant: "", raison: "" }));
-    } catch { setPointsError("Erreur serveur."); }
-    finally { setPointsLoading(false); }
-
-    if (!bonsForm.clientId || !bonsForm.montant) { setBonsError("Sélectionne un client et un montant."); return; }
-    setBonsLoading(true); setBonsError(""); setBonsResult(null);
-    try {
-      const r = await fetch("/api/clients/bons", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId: parseInt(bonsForm.clientId), operation: bonsForm.operation, montant: bonsForm.montant, raison: bonsForm.raison }),
-      });
-      const d = await r.json();
-      if (!r.ok) { setBonsError(d.error ?? "Erreur"); setBonsLoading(false); return; }
-      setBonsResult(d);
-      setClients((prev) => prev.map((c) => c.id === parseInt(bonsForm.clientId) ? { ...c, points: d.nouveauTotal.toString() } : c));
-      setBonsForm((p) => ({ ...p, montant: "", raison: "" }));
-    } catch { setBonsError("Erreur serveur."); }
-    finally { setBonsLoading(false); }
-  };
-
-  const formatDate = (d: string) => new Date(d).toLocaleDateString("fr-FR");
-  const formatDateFull = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  const getPts = (c: Client) => c.points || 0;
-  const getPtsTotal = (c: Client) => c.pointsTotal || 0;
-  const getClient = (id: number) => clients.find((c) => c.id === id);
-  const totalPts = clients.reduce((a, c) => a + getPts(c), 0);
+  const topClients = [...clients].sort((a, b) => b.pointsTotal - a.pointsTotal).slice(0, 8);
+  const maxPoints = topClients[0]?.pointsTotal ?? 0;
 
   return (
-    <>
-        <motion.div key="dashboard" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} style={{ paddingTop: 32 }}>
-              <div className="max-md:hidden md:grid relative" style={{ gridTemplateColumns: "repeat(2, 1fr)", gap: 14, marginBottom: 40 }}>
-                <StatCard label="Clients" value={clients.length} color={C.rose} />
-                <StatCard label="Bons actifs" value={clients.reduce((a, c) => a + Math.floor(getPts(c) / POINTS_BON), 0)} color={C.warning} sub={`${POINTS_BON} pts = ${VALEUR_BON}€`} />
-              </div>
-              <div className="max-md:grid md:hidden" style={{ gridTemplateColumns: "repeat(2, 1fr)", gap: 14, marginBottom: 40 }}>
-                <StatCard label="Clients" value={clients.length} color={C.rose} />
-                <StatCard label="Bons actifs" value={clients.reduce((a, c) => a + Math.floor(getPts(c) / POINTS_BON), 0)} color={C.warning} sub={`${POINTS_BON} pts = ${VALEUR_BON}€`} />
-              </div>
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" style={{ marginBottom: 32 }}>
+        <StatCard label="Clients" value={clients.length} color={C.rose} />
+        <StatCard label="Bons actifs" value={clients.reduce((total, client) => total + client.bonus, 0)} color={C.warning} sub={`${POINTS_BON} pts = ${VALEUR_BON}€`} />
+        <StatCard label="Points disponibles" value={clients.reduce((total, client) => total + client.points, 0)} color={C.success} />
+      </div>
 
-              <div className="max-md:hidden md:grid relative" style={{ gridTemplateColumns: "1fr", gap: 24 }}>
-                <div style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "24px" }}>
-                  <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 16px" }}>
-                    Top fidélité
-                  </p>
-                  {[...clients]
-                    .sort((a, b) => getPtsTotal(b) - getPtsTotal(a))
-                    .slice(0, 8)
-                    .map((c, i) => {
-                      const pts = getPtsTotal(c);
-                      const maxPts = getPtsTotal([...clients].sort((a, b) => getPtsTotal(b) - getPtsTotal(a))[0] ?? clients[0]);
-                      const pct = maxPts > 0 ? (pts / maxPts) * 100 : 0;
-                      return (
-                        <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                          <span style={{ color: i < 3 ? C.rose : "#444", fontWeight: 900, fontSize: 11, width: 18, textAlign: "right", flexShrink: 0 }}>{i + 1}</span>
-                          <div style={{ flex: 1 }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                              <span style={{ color: C.blanc, fontSize: 12, fontWeight: 600 }}>{c.nomPrenom}</span>
-                              <span style={{ color: C.rose, fontSize: 11, fontWeight: 700 }}>{pts} pts</span>
-                            </div>
-                            <div style={{ background: C.grisMid, borderRadius: 2, height: 3, overflow: "hidden" }}>
-                              <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, delay: i * 0.05 }} style={{ height: "100%", background: `linear-gradient(90deg, ${C.bordeaux}, ${C.rose})` }} />
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
+      <section aria-labelledby="loyalty-top-title" style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: 24 }}>
+        <h2 id="loyalty-top-title" style={{ color: C.rose, fontSize: 12, textTransform: "uppercase", letterSpacing: ".2em" }}>Top fidélité</h2>
+        {topClients.length === 0 ? <p style={{ color: C.gris }}>Aucun client.</p> : null}
+        <div style={{ display: "grid", gap: 14 }}>
+          {topClients.map((client, index) => {
+            const percentage = maxPoints > 0 ? (client.pointsTotal / maxPoints) * 100 : 0;
+            return (
+              <div key={client.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span style={{ color: index < 3 ? C.rose : C.gris, fontWeight: 900, width: 22 }}>{index + 1}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 4 }}>
+                    <span style={{ fontSize: 13 }}>{client.nomPrenom}</span>
+                    <span style={{ color: C.rose, fontSize: 12 }}>{client.pointsTotal} pts</span>
+                  </div>
+                  <div role="img" aria-label={`${Math.round(percentage)} % du meilleur cumul`} style={{ background: C.grisMid, height: 4 }}>
+                    <motion.div initial={{ width: 0 }} animate={{ width: `${percentage}%` }} style={{ height: "100%", background: C.rose }} />
+                  </div>
                 </div>
               </div>
-
-              <div className="max-md:grid md:hidden" style={{ gridTemplateColumns: "1fr", gap: 24 }}>
-                <div style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "24px" }}>
-                  <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 16px" }}>
-                    Top fidélité
-                  </p>
-                  {[...clients]
-                    .sort((a, b) => getPtsTotal(b) - getPtsTotal(a))
-                    .slice(0, 8)
-                    .map((c, i) => {
-                      const pts = getPtsTotal(c);
-                      const maxPts = getPtsTotal([...clients].sort((a, b) => getPtsTotal(b) - getPtsTotal(a))[0] ?? clients[0]);
-                      const pct = maxPts > 0 ? (pts / maxPts) * 100 : 0;
-                      return (
-                        <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                          <span style={{ color: i < 3 ? C.rose : "#444", fontWeight: 900, fontSize: 11, width: 18, textAlign: "right", flexShrink: 0 }}>{i + 1}</span>
-                          <div style={{ flex: 1 }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                              <span style={{ color: C.blanc, fontSize: 12, fontWeight: 600 }}>{c.nomPrenom}</span>
-                              <span style={{ color: C.rose, fontSize: 11, fontWeight: 700 }}>{pts} pts</span>
-                            </div>
-                            <div style={{ background: C.grisMid, borderRadius: 2, height: 3, overflow: "hidden" }}>
-                              <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, delay: i * 0.05 }} style={{ height: "100%", background: `linear-gradient(90deg, ${C.bordeaux}, ${C.rose})` }} />
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            </motion.div>
-    </>
+            );
+          })}
+        </div>
+      </section>
+    </motion.div>
   );
 }

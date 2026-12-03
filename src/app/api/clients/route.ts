@@ -21,6 +21,8 @@ export async function GET() {
         nomPrenom: c.nom_Prenom,
         points: c.points_Fidelite,
         pointsTotal: c.pointsTotal,
+        level: c.level,
+        niveau: c.level,
         bonus: c.bonus_Acquis,
         tel: c.tel,
         email: c.email,

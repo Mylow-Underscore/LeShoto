@@ -1,30 +1,17 @@
-import { prisma } from "@/lib/prisma";
+import { randomInt } from "node:crypto";
 
-export async function generateClientCode(nom: string, prenom: string): Promise<string> {
-  
-  const letterNom = nom.trim()[0].toUpperCase();
-  const letterPrenom = prenom.trim()[0].toUpperCase();
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const CODE_LENGTH = 12;
+
+export function generateClientCode(nom: string, prenom: string): string {
+  const letterNom = nom.trim().charAt(0).toUpperCase() || "X";
+  const letterPrenom = prenom.trim().charAt(0).toUpperCase() || "X";
   const prefix = `${letterNom}${letterPrenom}`;
 
-  const lastCodeResult = await prisma.fiche_Client.findFirst({
-    where: { code_Reference: { startsWith: prefix } },
-    orderBy: { code_Reference: "desc" }
-  });
+  const suffix = Array.from(
+    { length: CODE_LENGTH },
+    () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)],
+  ).join("");
 
-  let nextNum = "100".padStart(3, '0');
-
-  if (lastCodeResult?.code_Reference) {
-    const numMatch = lastCodeResult.code_Reference.match(/\d+$/)?.[0];
-    
-    if (!numMatch || isNaN(parseInt(numMatch, 10))) {
-      throw new Error(`Expected numeric suffix after "${prefix}" in reference codes`);
-    }
-    
-    const lastNumber = parseInt(lastCodeResult.code_Reference.replace(prefix, ""), 10);
-    nextNum = (lastNumber + 1).toString().padStart(3, '0');
-  } else {
-    nextNum = "1".padStart(3, '0');
-  }
-
-  return `${prefix}${nextNum}`;
+  return `${prefix}-${suffix.slice(0, 4)}-${suffix.slice(4, 8)}-${suffix.slice(8)}`;
 }

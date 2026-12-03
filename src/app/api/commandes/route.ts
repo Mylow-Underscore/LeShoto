@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { updateClientPoints, addHistoryPoints } from "@/lib/services/clientService";
 
 export async function GET() {
   try {
@@ -12,16 +11,15 @@ export async function GET() {
 
     const client = await prisma.fiche_Client.findUnique({
       where: { id: session.clientId },
+      select: { code_Reference: true },
     });
 
     if (!client) return NextResponse.json({ error: "Client introuvable" }, { status: 404 });
 
-    await updateClientPoints(client.id, 0);
-    await addHistoryPoints(client.id, 0, "");
-
     const commandes = await prisma.commande.findMany({
       where: { clientCode: client.code_Reference },
       orderBy: { createdAt: "desc" },
+      include: { lignes: true },
     });
 
     return NextResponse.json({ commandes });

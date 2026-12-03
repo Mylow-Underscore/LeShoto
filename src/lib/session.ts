@@ -1,17 +1,30 @@
 import { getIronSession, SessionOptions } from "iron-session";
 import { cookies } from "next/headers";
 
+export interface PanierSessionItem {
+  id: string;
+  productId?: string;
+  categorie: string;
+  produit: string;
+  modele: string | null;
+  quantite: number;
+  prix: string;
+  personnalise: boolean;
+  noteClient: string | null;
+}
+
 export interface SessionData {
   clientId?: number;
   code?: string;
   nomPrenom?: string;
-  points?: string;
-  totalpoints?: string;
-  bonus?: string;
-  niveau?: string;
+  points?: number;
+  totalpoints?: number;
+  bonus?: number;
+  niveau?: number;
   isLoggedIn: boolean;
   isAdmin?: boolean;
   isCompta?: boolean;
+  panier?: PanierSessionItem[];
 }
 
 export const sessionOptions: SessionOptions = {

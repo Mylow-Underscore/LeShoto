@@ -32,11 +32,11 @@ export async function POST(req: NextRequest) {
         code_Reference: code,
         tel: tel ?? null,
         email: email ?? null,
-        points_Fidelite: "0",
+        points_Fidelite: 0,
         level: 0,
         pointsTotal: 0,
-        bonus_Acquis: "Aucun",
-        achats: "0",
+        bonus_Acquis: 0,
+        achats: 0,
       },
     });
 

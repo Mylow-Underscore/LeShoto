@@ -2,78 +2,46 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { POINTS_BON, VALEUR_BON } from "@/constants";
+import { toPositiveInteger } from "@/lib/loyalty";
+import { adjustClientPoints, LoyaltyConflictError } from "@/lib/services/clientService";
 
 export async function PATCH(req: NextRequest) {
   try {
     const session = await getSession();
-
     if (!session.isLoggedIn || !session.isAdmin) {
       return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
     }
 
     const body = await req.json();
-    const { clientId, operation, montant, raison } = body;
+    const clientId = toPositiveInteger(body.clientId);
+    const montant = toPositiveInteger(body.montant);
+    const operation = body.operation;
 
-    if (!clientId || !operation || !montant) {
-      return NextResponse.json({ error: "clientId, operation et montant sont requis." }, { status: 400 });
+    if (!clientId || !montant || !["ajouter", "retirer"].includes(operation)) {
+      return NextResponse.json(
+        { error: "clientId, operation (ajouter ou retirer) et montant entier positif sont requis." },
+        { status: 400 },
+      );
     }
 
-    if (!["ajouter", "retirer"].includes(operation)) {
-      return NextResponse.json({ error: "Opération invalide. Valeurs acceptées : ajouter, retirer." }, { status: 400 });
-    }
-
-    const delta = parseInt(String(montant), 10);
-    if (isNaN(delta) || delta <= 0) {
-      return NextResponse.json({ error: "Le montant doit être un entier positif." }, { status: 400 });
-    }
-
-    const result = await prisma.$transaction(async (tx) => {
-      const client = await tx.fiche_Client.findUnique({ where: { id: Number(clientId) } });
-      if (!client) return null;
-
-      const ancienTotal = parseInt(client.points_Fidelite ?? "0", 10) || 0;
-      const nouveauTotal = operation === "ajouter"
-        ? ancienTotal + delta
-        : Math.max(0, ancienTotal - delta);
-      const deltaReel = operation === "ajouter" ? delta : ancienTotal - nouveauTotal;
-
-      // pointsTotal est le cumul des points gagnés : un retrait de solde ne le diminue pas.
-      const pointsTotal = (client.pointsTotal ?? 0) + (operation === "ajouter" ? deltaReel : 0);
-      const level = Math.floor(pointsTotal / 1000);
-
-      await tx.fiche_Client.update({
-        where: { id: client.id },
-        data: { points_Fidelite: nouveauTotal.toString(), pointsTotal, level },
-      });
-
-      await tx.logs_Points_Fidelite.create({
-        data: {
-          clientCode: client.code_Reference,
-          pointsGagnes: operation === "ajouter" ? deltaReel : 0,
-          pointsUtilises: operation === "retirer" ? deltaReel : 0,
-          description: typeof raison === "string" && raison.trim()
-            ? raison.trim()
-            : `Points ${operation === "ajouter" ? "ajoutés" : "retirés"} via l'administration`,
-        },
-      });
-
-      return { client, ancienTotal, nouveauTotal, deltaReel, pointsTotal };
-    });
+    const result = await prisma.$transaction((tx) => adjustClientPoints(tx, {
+      clientId,
+      operation,
+      amount: montant,
+      reason: typeof body.raison === "string" ? body.raison : undefined,
+    }));
 
     if (!result) {
       return NextResponse.json({ error: "Client introuvable." }, { status: 404 });
     }
 
-    const { client, ancienTotal, nouveauTotal, deltaReel, pointsTotal } = result;
-
+    const { client, ancienTotal, nouveauTotal, deltaReel, pointsTotal, level } = result;
     const bonsAvant = Math.floor(ancienTotal / POINTS_BON);
     const bonsApres = Math.floor(nouveauTotal / POINTS_BON);
-    const nouveauBon = bonsApres > bonsAvant;
     const pointsRestants = nouveauTotal % POINTS_BON;
-    const prochainBon = POINTS_BON - pointsRestants;
 
-    console.log(
-      `[POINTS] ${operation} ${deltaReel}pts | ${client.code_Reference} | ${ancienTotal} → ${nouveauTotal} | ${pointsTotal} | raison: ${raison ?? "—"}`
+    console.info(
+      `[POINTS] ${operation} ${deltaReel}pts | ${client.code_Reference} | ${ancienTotal} → ${nouveauTotal} | ${pointsTotal}`,
     );
 
     return NextResponse.json({
@@ -83,14 +51,19 @@ export async function PATCH(req: NextRequest) {
       ancienTotal,
       nouveauTotal,
       pointsTotal,
+      niveau: level,
       delta: operation === "ajouter" ? `+${deltaReel}` : `-${deltaReel}`,
       bonDachatDisponibles: bonsApres,
-      nouveauBon,
+      nouveauBon: bonsApres > bonsAvant,
       pointsRestants,
-      prochainBon,
+      prochainBon: POINTS_BON - pointsRestants,
       valeurBon: VALEUR_BON,
     });
   } catch (error) {
+    if (error instanceof LoyaltyConflictError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
+
     console.error("[POINTS] Error:", error);
     return NextResponse.json({ error: "Erreur serveur." }, { status: 500 });
   }

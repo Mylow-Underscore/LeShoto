@@ -1,12 +1,14 @@
 import type { NextConfig } from "next";
 
-module.exports = {
-  allowedDevOrigins: ['local-origin.dev', '*.local-origin.dev'],
-}
+const projectRoot = __dirname;
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  allowedDevOrigins: ['local-origin.dev', '*.local-origin.dev'],
+  output: "standalone",
+  outputFileTracingRoot: projectRoot,
+  allowedDevOrigins: ["local-origin.dev", "*.local-origin.dev"],
+  turbopack: {
+    root: projectRoot,
+  },
 };
 
 export default nextConfig;

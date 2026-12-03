@@ -1,0 +1,31 @@
+# Secrets et certificats locaux
+.env
+.env.*
+!.env.example
+*.pem
+
+# Métadonnées Git
+.git
+.gitignore
+
+# Dépendances et artefacts de build
+node_modules
+.next
+out
+build
+coverage
+tsconfig.tsbuildinfo
+
+# Caches, métadonnées et documents locaux
+.graphify
+graphify-out
+.engram
+.vercel
+.idea
+.vscode
+Facture.odt
+
+# Logs et fichiers système
+*.log
+.DS_Store
+Thumbs.db
