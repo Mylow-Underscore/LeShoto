@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AdminDataProvider, useAdminData } from "@/components/admin/AdminDataProvider";
 import { C } from "@/components/admin/ui";
 import { Dashboard } from "@/components/admin/dashboard";
-import { Commande } from "@/components/admin/commande";
+import { CommandesSurPlace } from "@/components/admin/CommandesSurPlace";
 import { Points } from "@/components/admin/points";
 import { Clients } from "@/components/admin/clients";
 import { CommandesEnLigne } from "@/components/admin/commande en ligne";
@@ -23,6 +23,8 @@ const TABS: { key: Tab; label: string }[] = [
 function AdminContent() {
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const { clients, commandes, refresh } = useAdminData();
+  const onlineCount = commandes.filter((commande) => commande.canal === "en_ligne").length;
+  const onsiteCount = commandes.filter((commande) => commande.canal === "sur_place").length;
 
   return (
     <div style={{ minHeight: "100vh", background: C.black, color: C.blanc, fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
@@ -47,7 +49,7 @@ function AdminContent() {
               onClick={() => setActiveTab(tab.key)}
               style={{ background: "none", border: "none", borderBottom: `2px solid ${activeTab === tab.key ? C.rose : "transparent"}`, color: activeTab === tab.key ? C.rose : C.gris, padding: "12px 16px", fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", cursor: "pointer", textAlign: "left" }}
             >
-              {tab.label}{tab.key === "clients" ? ` (${clients.length})` : tab.key === "en-ligne" ? ` (${commandes.length})` : ""}
+              {tab.label}{tab.key === "clients" ? ` (${clients.length})` : tab.key === "en-ligne" ? ` (${onlineCount})` : tab.key === "sur-place" ? ` (${onsiteCount})` : ""}
             </button>
           ))}
         </div>
@@ -56,7 +58,7 @@ function AdminContent() {
           {activeTab === "dashboard" ? <Dashboard /> : null}
           {activeTab === "clients" ? <Clients /> : null}
           {activeTab === "en-ligne" ? <CommandesEnLigne /> : null}
-          {activeTab === "sur-place" ? <Commande /> : null}
+          {activeTab === "sur-place" ? <CommandesSurPlace /> : null}
           {activeTab === "points" ? <Points /> : null}
         </div>
       </main>

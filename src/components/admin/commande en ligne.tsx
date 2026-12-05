@@ -74,7 +74,7 @@ export const CommandesEnLigne = () => {
               <strong style={{ color: C.rose, fontSize: 20 }}>{formatPrice(commande.total)}</strong>
               <div>
                 <label htmlFor={`online-status-${commande.id}`} className="sr-only">Statut de la commande {commande.id}</label>
-                <select id={`online-status-${commande.id}`} value={commande.statut} disabled={updatingId !== null} onChange={(event) => updateStatus(commande.id, event.target.value as OrderStatus)} style={{ background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, padding: 10 }}>
+                <select id={`online-status-${commande.id}`} value={commande.statut} disabled={updatingId !== null} onChange={(event) => updateStatus(commande, event.target.value as OrderStatus)} style={{ background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, padding: 10 }}>
                   {ORDER_STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </div>

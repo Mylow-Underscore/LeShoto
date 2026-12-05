@@ -33,7 +33,8 @@ model Fiche_Client {
 
   Logs_Points_Fidelite Logs_Points_Fidelite[]
   paniers              Panier[]
-  commandes            Commande[]
+  commandesEnLigne     CommandeEnLigne[]
+  commandesSurPlace    CommandeSurPlace[]
 
   @@map("Fiche_Client")
 }
@@ -57,7 +58,7 @@ model Panier {
   @@map("Panier")
 }
 
-model Commande {
+model CommandeEnLigne {
   id             Int             @id @default(autoincrement())
   clientCode     String          @map("client_code")
   clientNom      String          @map("client_nom")
@@ -75,7 +76,26 @@ model Commande {
   client Fiche_Client @relation(fields: [clientCode], references: [code_Reference])
 
   @@index([clientCode, createdAt])
-  @@map("Commande")
+  @@map("CommandeEnLigne")
+}
+
+model CommandeSurPlace {
+  id             Int             @id @default(autoincrement())
+  clientCode     String          @map("client_code")
+  clientNom      String          @map("client_nom")
+  clientEmail    String?         @map("client_email")
+  clientTel      String?         @map("client_tel")
+  total          Int
+  statut         CommandeStatut  @default(recuperee)
+  noteGlobale    String?         @map("note_globale")
+  idempotencyKey String?         @unique @map("idempotency_key")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  client Fiche_Client @relation(fields: [clientCode], references: [code_Reference])
+
+  @@index([clientCode, createdAt])
+  @@map("CommandeSurPlace")
 }
 
 model CommandeLigne {
@@ -89,7 +109,7 @@ model CommandeLigne {
   personnalise Boolean @default(false)
   noteClient   String? @map("note_client")
 
-  commande Commande @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  commande CommandeEnLigne @relation(fields: [commandeId], references: [id], onDelete: Cascade)
 
   @@map("CommandeLigne")
 }

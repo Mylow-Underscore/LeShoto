@@ -10,19 +10,19 @@ export const COLORS = {
 };
 
 export const NAV_LINKS = [
-  { label: "Accueil", href: "/" },
-  { label: "Concept", href: "#concept" },
-  { label: "Menu", href: "/menu" },
-  { label: "Univers", href: "#univers" },
-  { label: "Infos", href: "#infos" },
+  { label: "Accueil", targetId: "hero", href: "/" },
+  { label: "Concept", targetId: "concept", href: "/#concept" },
+  { label: "Menu", targetId: "menu", href: "/#menu" },
+  { label: "Le lieu", targetId: "le-lieu", href: "/#le-lieu" },
+  { label: "Infos", targetId: "infos", href: "/#infos" },
 ];
 
 export const NAV_LINKS_MOBILE = [
-  { label: "Accueil", href: "/" },
-  { label: "Concept", href: "/#conceptmobile" },
-  { label: "Menu", href: "/menu" },
-  { label: "Univers", href: "/#univers" },
-  { label: "Infos", href: "/#infosmobile" },
+  { label: "Accueil", targetId: "hero", href: "/" },
+  { label: "Concept", targetId: "conceptmobile", href: "/#conceptmobile" },
+  { label: "Menu", targetId: "menu", href: "/#menu" },
+  { label: "Le lieu", targetId: "le-lieu", href: "/#le-lieu" },
+  { label: "Infos", targetId: "infosmobile", href: "/#infosmobile" },
 ];
 
 export const MENU_ITEMS = [

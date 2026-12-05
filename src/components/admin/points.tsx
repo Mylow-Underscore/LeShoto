@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { useAdminData } from "@/components/admin/AdminDataProvider";
 import { C, DataState } from "@/components/admin/ui";
+import { ClientSearchSelect } from "@/components/admin/ClientSearchSelect";
 import { VALEUR_BON } from "@/constants";
 
 type Operation = "ajouter" | "retirer";
@@ -32,6 +33,8 @@ export const Points = () => {
   const { clients, setClients, loading, error, refresh } = useAdminData();
   const [pointsForm, setPointsForm] = useState(initialPointsForm);
   const [voucherForm, setVoucherForm] = useState(initialVoucherForm);
+  const [pointsClientSearch, setPointsClientSearch] = useState("");
+  const [voucherClientSearch, setVoucherClientSearch] = useState("");
   const [pointsLoading, setPointsLoading] = useState(false);
   const [voucherLoading, setVoucherLoading] = useState(false);
   const [pointsError, setPointsError] = useState("");
@@ -119,13 +122,20 @@ export const Points = () => {
         <h2 style={{ color: C.rose, fontSize: 12, textTransform: "uppercase", letterSpacing: ".2em" }}>Ajuster les points</h2>
         <p style={{ color: C.gris, fontSize: 13 }}>Le solde disponible et le cumul gagné sont mis à jour dans une transaction avec l’historique.</p>
         <div style={{ display: "grid", gap: 14 }}>
-          <div>
-            <label htmlFor="points-client">Client</label>
-            <select id="points-client" required value={pointsForm.clientId} onChange={(event) => setPointsForm((current) => ({ ...current, clientId: event.target.value }))} style={{ width: "100%", marginTop: 6, padding: 11, background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}` }}>
-              <option value="">Sélectionner…</option>
-              {clients.map((client) => <option key={client.id} value={client.id}>{client.nomPrenom} — {client.points} pts</option>)}
-            </select>
-          </div>
+          <ClientSearchSelect
+            id="points-client"
+            label="Client"
+            required
+            value={pointsClientSearch}
+            onChange={(value) => {
+              setPointsClientSearch(value);
+              setPointsForm((current) => ({ ...current, clientId: "" }));
+            }}
+            onSelect={(client) => {
+              setPointsClientSearch(client.code);
+              setPointsForm((current) => ({ ...current, clientId: String(client.id) }));
+            }}
+          />
           {selectedPointsClient ? <p style={{ color: C.gris, fontSize: 12 }}>Cumul gagné : {selectedPointsClient.pointsTotal} pts · Niveau {selectedPointsClient.level ?? selectedPointsClient.niveau ?? 0}</p> : null}
           <OperationButtons name="Opération sur les points" value={pointsForm.operation} onChange={(operation) => setPointsForm((current) => ({ ...current, operation }))} />
           <div>
@@ -148,13 +158,21 @@ export const Points = () => {
         <h2 style={{ color: C.rose, fontSize: 12, textTransform: "uppercase", letterSpacing: ".2em" }}>Ajuster les bons</h2>
         <p style={{ color: C.gris, fontSize: 13 }}>Un bon vaut {VALEUR_BON}€. Les ajouts et retraits sont protégés contre les écritures concurrentes.</p>
         <div style={{ display: "grid", gap: 14 }}>
-          <div>
-            <label htmlFor="voucher-client">Client</label>
-            <select id="voucher-client" required value={voucherForm.clientId} onChange={(event) => setVoucherForm((current) => ({ ...current, clientId: event.target.value }))} style={{ width: "100%", marginTop: 6, padding: 11, background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}` }}>
-              <option value="">Sélectionner…</option>
-              {clients.map((client) => <option key={client.id} value={client.id}>{client.nomPrenom} — {client.bonus} bon(s)</option>)}
-            </select>
-          </div>
+          <ClientSearchSelect
+            id="voucher-client"
+            label="Client"
+            required
+            value={voucherClientSearch}
+            onChange={(value) => {
+              setVoucherClientSearch(value);
+              setVoucherForm((current) => ({ ...current, clientId: "" }));
+            }}
+            onSelect={(client) => {
+              setVoucherClientSearch(client.code);
+              setVoucherForm((current) => ({ ...current, clientId: String(client.id) }));
+            }}
+            resultMeta={(client) => `${client.bonus} bon(s)`}
+          />
           {selectedVoucherClient ? <p style={{ color: C.gris, fontSize: 12 }}>Valeur disponible : {selectedVoucherClient.bonus * VALEUR_BON}€</p> : null}
           <OperationButtons name="Opération sur les bons" value={voucherForm.operation} onChange={(operation) => setVoucherForm((current) => ({ ...current, operation }))} />
           <div>

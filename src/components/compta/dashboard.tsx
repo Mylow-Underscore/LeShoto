@@ -4,9 +4,10 @@ import { motion } from "motion/react";
 import { useComptaData } from "@/components/compta/ComptaDataProvider";
 import { C, DataState, StatCard } from "@/components/admin/ui";
 import { POINTS_BON, VALEUR_BON } from "@/constants";
+import { formatPrice } from "@/lib/catalog";
 
 export const Dashboard = () => {
-  const { clients, loading, error, refresh } = useComptaData();
+  const { clients, monthlyStats, loading, error, refresh } = useComptaData();
 
   if (loading || error) return <DataState loading={loading} error={error} onRetry={refresh} />;
 
@@ -18,7 +19,12 @@ export const Dashboard = () => {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" style={{ marginBottom: 32 }}>
         <StatCard label="Clients" value={clients.length} color={C.rose} />
         <StatCard label="Bons actifs" value={clients.reduce((total, client) => total + client.bonus, 0)} color={C.warning} sub={`${POINTS_BON} pts = ${VALEUR_BON}€`} />
-        <StatCard label="Points disponibles" value={clients.reduce((total, client) => total + client.points, 0)} color={C.success} />
+        <StatCard
+          label="Points dépensés ce mois"
+          value={`${monthlyStats.pointsDepenses} pts`}
+          color={C.success}
+          sub={`Équivalent : ${formatPrice(monthlyStats.equivalentCentimes)}`}
+        />
       </div>
 
       <section aria-labelledby="loyalty-top-title" style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: 24 }}>

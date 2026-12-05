@@ -16,11 +16,22 @@ export async function GET() {
 
     if (!client) return NextResponse.json({ error: "Client introuvable" }, { status: 404 });
 
-    const commandes = await prisma.commande.findMany({
-      where: { clientCode: client.code_Reference },
-      orderBy: { createdAt: "desc" },
-      include: { lignes: true },
-    });
+    const [onlineOrders, onsiteOrders] = await Promise.all([
+      prisma.commandeEnLigne.findMany({
+        where: { clientCode: client.code_Reference },
+        orderBy: { createdAt: "desc" },
+        include: { lignes: true },
+      }),
+      prisma.commandeSurPlace.findMany({
+        where: { clientCode: client.code_Reference },
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
+
+    const commandes = [
+      ...onlineOrders.map((commande) => ({ ...commande, canal: "en_ligne" })),
+      ...onsiteOrders.map((commande) => ({ ...commande, canal: "sur_place", lignes: [] })),
+    ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
     return NextResponse.json({ commandes });
   } catch (error) {

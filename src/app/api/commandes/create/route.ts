@@ -9,7 +9,7 @@ import { createOnlineOrderKey, isUniqueConstraintError } from "@/lib/orders";
 const MAX_ITEM_QUANTITY = 50;
 const MAX_ORDER_NOTE_LENGTH = 10000;
 
-type OrderWithLines = Prisma.CommandeGetPayload<{ include: { lignes: true } }>;
+type OrderWithLines = Prisma.CommandeEnLigneGetPayload<{ include: { lignes: true } }>;
 type OrderResult = { commande: OrderWithLines; created: boolean };
 
 function findCartProduct(item: PanierSessionItem): Product | undefined {
@@ -78,13 +78,13 @@ export async function POST(req: NextRequest) {
 
     try {
       orderResult = await prisma.$transaction(async (tx): Promise<OrderResult> => {
-        const existing = await tx.commande.findUnique({
+        const existing = await tx.commandeEnLigne.findUnique({
           where: { idempotencyKey },
           include: { lignes: true },
         });
         if (existing) return { commande: existing, created: false };
 
-        const commande = await tx.commande.create({
+        const commande = await tx.commandeEnLigne.create({
           data: {
             clientCode: client.code_Reference,
             clientNom: client.nom_Prenom,
@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error;
 
-      const existing = await prisma.commande.findUnique({
+      const existing = await prisma.commandeEnLigne.findUnique({
         where: { idempotencyKey },
         include: { lignes: true },
       });

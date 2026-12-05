@@ -11,9 +11,9 @@ import {
 
 const MAX_DETAILS_LENGTH = 1000;
 
-type OrderWithLines = Prisma.CommandeGetPayload<{ include: { lignes: true } }>;
+type OnsiteOrder = Prisma.CommandeSurPlaceGetPayload<Record<string, never>>;
 type OnsiteOrderResult = {
-  commande: OrderWithLines;
+  commande: OnsiteOrder;
   loyalty: Awaited<ReturnType<typeof creditRecoveredOrder>>;
   duplicate: boolean;
 };
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     }
 
     const idempotencyKey = suppliedKey ?? `onsite:${session.clientId}:${crypto.randomUUID()}`;
-    const matchesRequest = (commande: OrderWithLines) => commande.clientCode === codeClient
+    const matchesRequest = (commande: OnsiteOrder) => commande.clientCode === codeClient
       && commande.total === totalCents
       && commande.noteGlobale === details;
 
@@ -54,9 +54,8 @@ export async function POST(req: NextRequest) {
 
     try {
       result = await prisma.$transaction(async (tx): Promise<OnsiteOrderResult> => {
-        const existing = await tx.commande.findUnique({
+        const existing = await tx.commandeSurPlace.findUnique({
           where: { idempotencyKey },
-          include: { lignes: true },
         });
 
         if (existing) {
@@ -69,7 +68,7 @@ export async function POST(req: NextRequest) {
         const client = await tx.fiche_Client.findUnique({ where: { code_Reference: codeClient } });
         if (!client) throw new Error("CLIENT_NOT_FOUND");
 
-        const commande = await tx.commande.create({
+        const commande = await tx.commandeSurPlace.create({
           data: {
             clientCode: client.code_Reference,
             clientNom: client.nom_Prenom,
@@ -80,7 +79,6 @@ export async function POST(req: NextRequest) {
             noteGlobale: details,
             idempotencyKey,
           },
-          include: { lignes: true },
         });
 
         const loyalty = await creditRecoveredOrder(tx, commande);
@@ -89,9 +87,8 @@ export async function POST(req: NextRequest) {
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error;
 
-      const existing = await prisma.commande.findUnique({
+      const existing = await prisma.commandeSurPlace.findUnique({
         where: { idempotencyKey },
-        include: { lignes: true },
       });
       if (!existing) throw error;
       if (!matchesRequest(existing)) {
@@ -102,7 +99,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      commande: result.commande,
+      commande: { ...result.commande, canal: "sur_place", lignes: [] },
       duplicate: result.duplicate,
       pointsCredites: result.loyalty?.points ?? 0,
       pointsFidelite: result.loyalty?.nouveauTotal,

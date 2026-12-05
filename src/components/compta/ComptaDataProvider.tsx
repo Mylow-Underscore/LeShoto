@@ -4,17 +4,26 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useRouter } from "next/navigation";
 import type { ClientDTO } from "@/types/api";
 
+type MonthlyStats = {
+  pointsDepenses: number;
+  equivalentCentimes: number;
+  operations: number;
+};
+
 type ComptaDataContextValue = {
   clients: ClientDTO[];
+  monthlyStats: MonthlyStats;
   loading: boolean;
   error: string;
   refresh: () => Promise<void>;
 };
 
 const ComptaDataContext = createContext<ComptaDataContextValue | null>(null);
+const emptyMonthlyStats: MonthlyStats = { pointsDepenses: 0, equivalentCentimes: 0, operations: 0 };
 
 export function ComptaDataProvider({ children }: { children: React.ReactNode }) {
   const [clients, setClients] = useState<ClientDTO[]>([]);
+  const [monthlyStats, setMonthlyStats] = useState<MonthlyStats>(emptyMonthlyStats);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -23,20 +32,35 @@ export function ComptaDataProvider({ children }: { children: React.ReactNode }) 
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/clients");
-      if (response.status === 401) {
+      const [clientsResponse, statsResponse] = await Promise.all([
+        fetch("/api/clients"),
+        fetch("/api/compta/stats"),
+      ]);
+
+      if (clientsResponse.status === 401 || statsResponse.status === 401) {
         router.replace("/login");
         return;
       }
-      if (response.status === 403) {
+      if (clientsResponse.status === 403 || statsResponse.status === 403) {
         router.replace("/compte");
         return;
       }
-      if (!response.ok) throw new Error("Impossible de charger les clients.");
-      const data = await response.json();
-      setClients(data.clients ?? []);
+      if (!clientsResponse.ok || !statsResponse.ok) {
+        throw new Error("Impossible de charger les données comptables.");
+      }
+
+      const [clientsData, statsData] = await Promise.all([
+        clientsResponse.json(),
+        statsResponse.json(),
+      ]);
+      setClients(clientsData.clients ?? []);
+      setMonthlyStats({
+        pointsDepenses: statsData.pointsDepenses ?? 0,
+        equivalentCentimes: statsData.equivalentCentimes ?? 0,
+        operations: statsData.operations ?? 0,
+      });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Impossible de charger les clients.");
+      setError(reason instanceof Error ? reason.message : "Impossible de charger les données.");
     } finally {
       setLoading(false);
     }
@@ -67,7 +91,11 @@ export function ComptaDataProvider({ children }: { children: React.ReactNode }) 
     return () => { active = false; };
   }, [refresh, router]);
 
-  const value = useMemo(() => ({ clients, loading, error, refresh }), [clients, loading, error, refresh]);
+  const value = useMemo(
+    () => ({ clients, monthlyStats, loading, error, refresh }),
+    [clients, monthlyStats, loading, error, refresh],
+  );
+
   return <ComptaDataContext.Provider value={value}>{children}</ComptaDataContext.Provider>;
 }
 

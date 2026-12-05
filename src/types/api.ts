@@ -13,6 +13,13 @@ export function isOrderStatus(value: unknown): value is OrderStatus {
   return typeof value === "string" && ORDER_STATUSES.includes(value as OrderStatus);
 }
 
+export const ORDER_CHANNELS = ["en_ligne", "sur_place"] as const;
+export type OrderChannel = (typeof ORDER_CHANNELS)[number];
+
+export function isOrderChannel(value: unknown): value is OrderChannel {
+  return typeof value === "string" && ORDER_CHANNELS.includes(value as OrderChannel);
+}
+
 export interface ClientDTO {
   id: number;
   code: string;
@@ -48,6 +55,7 @@ export interface CommandeDTO {
   clientTel: string | null;
   total: number;
   statut: OrderStatus;
+  canal: OrderChannel;
   lienPaiement?: string | null;
   noteGlobale: string | null;
   createdAt: string;

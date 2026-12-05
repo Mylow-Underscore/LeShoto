@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => {
   };
 
   const tx = {
-    commande: {
+    commandeEnLigne: {
       findUnique: vi.fn(async () => ({ ...state.commande, lignes: [] })),
       findUniqueOrThrow: vi.fn(async () => ({ ...state.commande, lignes: [] })),
       updateMany: vi.fn(async ({ where, data }: {
@@ -85,7 +85,7 @@ import { PATCH } from "@/app/api/commandes/admin/route";
 function request(statut: string) {
   return new NextRequest("http://localhost/api/commandes/admin", {
     method: "PATCH",
-    body: JSON.stringify({ id: 1, statut }),
+    body: JSON.stringify({ id: 1, statut, canal: "en_ligne" }),
   });
 }
 
@@ -112,11 +112,11 @@ describe("PATCH /api/commandes/admin", () => {
     const firstData = await firstResponse.json();
 
     expect(firstResponse.status).toBe(200);
-    expect(firstData.pointsCredites).toBe(19);
+    expect(firstData.pointsCredites).toBe(190);
     expect(mocks.state.commande.statut).toBe("recuperee");
     expect(mocks.state.client).toMatchObject({
-      points_Fidelite: 119,
-      pointsTotal: 519,
+      points_Fidelite: 290,
+      pointsTotal: 690,
       achats: 3,
     });
     expect(mocks.state.logs).toHaveLength(1);
@@ -126,7 +126,7 @@ describe("PATCH /api/commandes/admin", () => {
 
     expect(secondResponse.status).toBe(200);
     expect(secondData.pointsCredites).toBe(0);
-    expect(mocks.state.client.points_Fidelite).toBe(119);
+    expect(mocks.state.client.points_Fidelite).toBe(290);
     expect(mocks.state.logs).toHaveLength(1);
   });
 

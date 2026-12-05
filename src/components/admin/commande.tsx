@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useAdminData } from "@/components/admin/AdminDataProvider";
 import { C, DataState } from "@/components/admin/ui";
+import { ClientSearchSelect } from "@/components/admin/ClientSearchSelect";
 import { parseEuroAmountToCents } from "@/lib/loyalty";
 
 const initialForm = { codeclient: "", points: "", details: "" };
@@ -78,13 +79,14 @@ export const Commande = () => {
 
       <form onSubmit={handleSubmit} style={{ display: "grid", gap: 18, marginTop: 24 }}>
         <div>
-          <label htmlFor="onsite-client" style={{ display: "block", color: C.gris, fontSize: 11, marginBottom: 8 }}>Client</label>
-          <select id="onsite-client" required value={form.codeclient} onChange={(event) => updateForm("codeclient", event.target.value)} style={{ width: "100%", background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, padding: 12 }}>
-            <option value="">Sélectionner un client…</option>
-            {clients.map((client) => (
-              <option key={client.id} value={client.code}>{client.nomPrenom} — {client.code} ({client.points} pts)</option>
-            ))}
-          </select>
+          <ClientSearchSelect
+            id="onsite-client"
+            label="Client"
+            required
+            value={form.codeclient}
+            onChange={(value) => updateForm("codeclient", value)}
+            onSelect={(client) => updateForm("codeclient", client.code)}
+          />
           {selectedClient ? <p style={{ color: C.gris, fontSize: 12 }}>Solde actuel : {selectedClient.points} pts · {selectedClient.bonus} bon(s)</p> : null}
         </div>
 

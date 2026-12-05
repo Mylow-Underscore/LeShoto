@@ -49,7 +49,7 @@ export const Dashboard = () => {
               <strong style={{ color: C.rose }}>{formatPrice(commande.total)}</strong>
               <div>
                 <label htmlFor={`dashboard-status-${commande.id}`} className="sr-only">Statut de la commande {commande.id}</label>
-                <select id={`dashboard-status-${commande.id}`} value={commande.statut} disabled={updatingId !== null} onChange={(event) => updateStatus(commande.id, event.target.value as OrderStatus)} style={{ background: C.grisDark, color: C.blanc, border: `1px solid ${C.border}`, padding: 9 }}>
+                <select id={`dashboard-status-${commande.id}`} value={commande.statut} disabled={updatingId !== null} onChange={(event) => updateStatus(commande, event.target.value as OrderStatus)} style={{ background: C.grisDark, color: C.blanc, border: `1px solid ${C.border}`, padding: 9 }}>
                   {ORDER_STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </div>

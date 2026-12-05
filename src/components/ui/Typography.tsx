@@ -1,4 +1,3 @@
-// src/components/ui/Typography.tsx
 'use client'
 
 import { clsx, type ClassValue } from 'clsx'

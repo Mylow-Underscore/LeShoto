@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { COLORS, NAV_LINKS, NAV_LINKS_MOBILE } from "@/constants";
+import CustomTransition from "@/components/ui/transition";
 
 interface NavbarProps {
   loading?: boolean;
@@ -43,41 +44,22 @@ export const Navbar: React.FC<NavbarProps> = ({ loading = false }) => {
 
         <div className="max-md:hidden md:flex cursor-pointer p-2 gap-6 items-center">
           {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
+            <CustomTransition
+              targetId={link.targetId}
               href={link.href}
-              style={{
-                color: COLORS.muted,
-                textDecoration: "none",
-                fontSize: 13,
-                letterSpacing: "0.1em",
-                textTransform: "uppercase",
-                fontWeight: 600,
-                transition: "color 0.2s",
-              }}
-              onMouseEnter={(event) => { event.currentTarget.style.color = COLORS.accent; }}
-              onMouseLeave={(event) => { event.currentTarget.style.color = COLORS.muted; }}
+              key={link.href}
             >
               {link.label}
-            </Link>
+            </CustomTransition>
           ))}
 
-          <Link
+          <CustomTransition
             href="/compte"
-            className="transition-opacity duration-350 hover:opacity-85"
-            style={{
-              background: COLORS.accent,
-              color: COLORS.white,
-              padding: "10px 20px",
-              borderRadius: 4,
-              textDecoration: "none",
-              fontSize: 13,
-              fontWeight: 800,
-              letterSpacing: "0.1em",
-            }}
+            variant="primary"
+            className="text-[13px] font-extrabold tracking-widest"
           >
             Compte
-          </Link>
+          </CustomTransition>
         </div>
 
         <button
@@ -125,32 +107,25 @@ export const Navbar: React.FC<NavbarProps> = ({ loading = false }) => {
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {NAV_LINKS_MOBILE.map((link) => (
                 <li key={link.href} style={{ marginBottom: 32 }}>
-                  <Link
+                  <CustomTransition
+                    targetId={link.targetId}
                     href={link.href}
-                    style={{ color: COLORS.white, textDecoration: "none", fontSize: 18, fontWeight: 600 }}
-                    onClick={() => setIsMenuOpen(false)}
+                    onNavigate={() => setIsMenuOpen(false)}
+                    className="text-white text-lg font-semibold"
                   >
                     {link.label}
-                  </Link>
+                  </CustomTransition>
                 </li>
               ))}
               <li style={{ marginTop: 40 }}>
-                <Link
+                <CustomTransition
                   href="/compte"
-                  style={{
-                    color: COLORS.white,
-                    background: COLORS.accent,
-                    fontSize: 18,
-                    fontWeight: 700,
-                    padding: "10px 20px",
-                    borderRadius: 4,
-                    textDecoration: "none",
-                    letterSpacing: "0.1em",
-                  }}
-                  onClick={() => setIsMenuOpen(false)}
+                  variant="primary"
+                  onNavigate={() => setIsMenuOpen(false)}
+                  className="text-lg font-bold tracking-widest"
                 >
                   Mon Compte
-                </Link>
+                </CustomTransition>
               </li>
             </ul>
           </motion.div>

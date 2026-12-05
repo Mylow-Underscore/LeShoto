@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { isOrderStatus } from "@/types/api";
+import { isOrderChannel, isOrderStatus, type OrderChannel } from "@/types/api";
 import { toPositiveInteger } from "@/lib/loyalty";
 import {
   creditRecoveredOrder,
@@ -10,6 +11,20 @@ import {
   reverseRecoveredOrder,
 } from "@/lib/services/clientService";
 
+function withChannel<T extends object>(commande: T, canal: OrderChannel) {
+  const lignes = "lignes" in commande
+    ? (commande as T & { lignes: unknown }).lignes
+    : [];
+  return { ...commande, canal, lignes };
+}
+
+async function findOrder(tx: Prisma.TransactionClient, id: number, canal: OrderChannel) {
+  if (canal === "en_ligne") {
+    return tx.commandeEnLigne.findUnique({ where: { id }, include: { lignes: true } });
+  }
+  return tx.commandeSurPlace.findUnique({ where: { id } });
+}
+
 export async function GET() {
   try {
     const session = await getSession();
@@ -17,10 +32,19 @@ export async function GET() {
       return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
     }
 
-    const commandes = await prisma.commande.findMany({
-      orderBy: { createdAt: "desc" },
-      include: { lignes: true },
-    });
+    const [onlineOrders, onsiteOrders] = await Promise.all([
+      prisma.commandeEnLigne.findMany({
+        orderBy: { createdAt: "desc" },
+        include: { lignes: true },
+      }),
+      prisma.commandeSurPlace.findMany({ orderBy: { createdAt: "desc" } }),
+    ]);
+
+    const commandes = [
+      ...onlineOrders.map((commande) => withChannel(commande, "en_ligne")),
+      ...onsiteOrders.map((commande) => withChannel(commande, "sur_place")),
+    ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
     return NextResponse.json({ commandes });
   } catch (error) {
     console.error("List admin commandes error:", error);
@@ -38,26 +62,24 @@ export async function PATCH(req: NextRequest) {
     const body = await req.json();
     const id = toPositiveInteger(body.id);
     const statut = body.statut;
+    const canal = body.canal;
 
-    if (!id || !isOrderStatus(statut)) {
-      return NextResponse.json({ error: "Commande ou statut invalide" }, { status: 400 });
+    if (!id || !isOrderStatus(statut) || !isOrderChannel(canal)) {
+      return NextResponse.json({ error: "Commande, statut ou canal invalide" }, { status: 400 });
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      const commande = await tx.commande.findUnique({
-        where: { id },
-        include: { lignes: true },
-      });
+      const commande = await findOrder(tx, id, canal);
       if (!commande) return null;
 
       if (commande.statut === statut) {
-        return { commande, loyalty: null, direction: "none" as const };
+        return { commande: withChannel(commande, canal), loyalty: null, direction: "none" as const };
       }
 
-      const statusUpdate = await tx.commande.updateMany({
-        where: { id, statut: commande.statut },
-        data: { statut },
-      });
+      const statusUpdate = canal === "en_ligne"
+        ? await tx.commandeEnLigne.updateMany({ where: { id, statut: commande.statut }, data: { statut } })
+        : await tx.commandeSurPlace.updateMany({ where: { id, statut: commande.statut }, data: { statut } });
+
       if (statusUpdate.count !== 1) {
         throw new LoyaltyConflictError("La commande vient d’être modifiée. Recharge-la avant de réessayer.");
       }
@@ -73,12 +95,11 @@ export async function PATCH(req: NextRequest) {
         direction = "reverse";
       }
 
-      const updated = await tx.commande.findUniqueOrThrow({
-        where: { id },
-        include: { lignes: true },
-      });
+      const updated = canal === "en_ligne"
+        ? await tx.commandeEnLigne.findUniqueOrThrow({ where: { id }, include: { lignes: true } })
+        : await tx.commandeSurPlace.findUniqueOrThrow({ where: { id } });
 
-      return { commande: updated, loyalty, direction };
+      return { commande: withChannel(updated, canal), loyalty, direction };
     });
 
     if (!result) {

@@ -11,6 +11,8 @@ import {
 } from "motion/react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/footer";
+import { VenueGallery } from "@/components/VenueGallery";
+import { MenuSection } from "@/components/MenuSection";
 import { COLORS, UNIVERS_PANELS_DATA } from "@/constants";
 import { OPENING_HOURS } from "@/constants/business";
 import { HalftonePattern } from "@/components/ui/elements/HalftonePattern";
@@ -299,7 +301,7 @@ function Infos() {
                     </div>
                   ))}
                   <div style={{ marginTop: 32, padding: "20px 24px", border: `1px solid ${COLORS.border}` }}>
-                    <p style={{ color: COLORS.white, fontWeight: 700, fontSize: 14, margin: "0 0 4px" }}>📍 23 rue Georges Clémenceau</p>
+                    <p style={{ color: COLORS.white, fontWeight: 700, fontSize: 14, margin: "0 0 4px" }}>23 rue Georges Clémenceau</p>
                     <p style={{ color: COLORS.muted, fontSize: 13, margin: 0 }}>11000 Carcassonne</p>
                   </div>
                 </div>
@@ -350,7 +352,7 @@ function InfosMobile() {
                     </div>
                   ))}
                   <div style={{ marginTop: 32, padding: "20px 24px", border: `1px solid ${COLORS.border}` }}>
-                    <p style={{ color: COLORS.white, fontWeight: 700, fontSize: 14, margin: "0 0 4px" }}>📍 23 rue Georges Clémenceau</p>
+                    <p style={{ color: COLORS.white, fontWeight: 700, fontSize: 14, margin: "0 0 4px" }}>23 rue Georges Clémenceau</p>
                     <p style={{ color: COLORS.muted, fontSize: 13, margin: 0 }}>11000 Carcassonne</p>
                   </div>
                 </div>
@@ -425,8 +427,10 @@ export default function Home() {
 
         <ConceptUnivers />
         <ConceptUniversMobile />
-        
-        
+
+        <MenuSection />
+
+        <VenueGallery />
 
         <div style={{ background: COLORS.accent, overflow: "hidden", padding: "20px 0", position: "relative" }}>
           <motion.div animate={{ x: ["0%", "-50%"] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} style={{ display: "flex", whiteSpace: "nowrap" }}>

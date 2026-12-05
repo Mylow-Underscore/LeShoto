@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAdminData } from "@/components/admin/AdminDataProvider";
-import type { OrderStatus } from "@/types/api";
+import type { CommandeDTO, OrderStatus } from "@/types/api";
 
 export function useCommandeStatus() {
   const { setCommandes, refresh } = useAdminData();
@@ -10,9 +10,9 @@ export function useCommandeStatus() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  async function updateStatus(id: number, statut: OrderStatus) {
+  async function updateStatus(commande: CommandeDTO, statut: OrderStatus) {
     if (updatingId !== null) return;
-    setUpdatingId(id);
+    setUpdatingId(commande.id);
     setMessage("");
     setError("");
 
@@ -20,14 +20,18 @@ export function useCommandeStatus() {
       const response = await fetch("/api/commandes/admin", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, statut }),
+        body: JSON.stringify({ id: commande.id, statut, canal: commande.canal }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Impossible de modifier le statut.");
 
-      setCommandes((current) => current.map((commande) => commande.id === id ? data.commande : commande));
+      setCommandes((current) => current.map((currentOrder) => (
+        currentOrder.id === commande.id && currentOrder.canal === commande.canal
+          ? data.commande
+          : currentOrder
+      )));
       if (data.pointsCredites || data.pointsRetires) await refresh();
-      setMessage(data.message ?? `Commande #${id} mise à jour.`);
+      setMessage(data.message ?? `Commande #${commande.id} mise à jour.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Impossible de modifier le statut.");
     } finally {
