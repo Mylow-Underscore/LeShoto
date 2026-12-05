@@ -47,7 +47,7 @@ describe("POST /api/clients/commande", () => {
       ...data,
       lignes: [],
     }));
-    mocks.credit.mockResolvedValue({ points: 190, nouveauTotal: 290, pointsTotal: 690, level: 0 });
+    mocks.credit.mockResolvedValue({ points: 19, nouveauTotal: 119, pointsTotal: 519, level: 0 });
   });
 
   it("enregistre explicitement une commande sur place avec le bon canal", async () => {

@@ -112,11 +112,11 @@ describe("PATCH /api/commandes/admin", () => {
     const firstData = await firstResponse.json();
 
     expect(firstResponse.status).toBe(200);
-    expect(firstData.pointsCredites).toBe(190);
+    expect(firstData.pointsCredites).toBe(19);
     expect(mocks.state.commande.statut).toBe("recuperee");
     expect(mocks.state.client).toMatchObject({
-      points_Fidelite: 290,
-      pointsTotal: 690,
+      points_Fidelite: 119,
+      pointsTotal: 519,
       achats: 3,
     });
     expect(mocks.state.logs).toHaveLength(1);
@@ -126,7 +126,7 @@ describe("PATCH /api/commandes/admin", () => {
 
     expect(secondResponse.status).toBe(200);
     expect(secondData.pointsCredites).toBe(0);
-    expect(mocks.state.client.points_Fidelite).toBe(290);
+    expect(mocks.state.client.points_Fidelite).toBe(119);
     expect(mocks.state.logs).toHaveLength(1);
   });
 

@@ -1,5 +1,5 @@
 export const POINTS_PER_LEVEL = 1000;
-export const POINTS_PER_EURO = 10;
+export const POINTS_PER_EURO = 1;
 
 export function calculateLevel(pointsTotal: number): number {
   return Math.floor(Math.max(0, pointsTotal) / POINTS_PER_LEVEL);

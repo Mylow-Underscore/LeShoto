@@ -8,9 +8,9 @@ import {
 
 describe("règles de fidélité", () => {
   it("convertit les centimes en points entiers", () => {
-    expect(pointsFromCents(1990)).toBe(190);
+    expect(pointsFromCents(1990)).toBe(19);
     expect(pointsFromCents(99)).toBe(0);
-    expect(pointsFromCents(100)).toBe(10);
+    expect(pointsFromCents(100)).toBe(1);
     expect(pointsFromCents(-500)).toBe(0);
     expect(pointsFromCents(1.5)).toBe(0);
   });

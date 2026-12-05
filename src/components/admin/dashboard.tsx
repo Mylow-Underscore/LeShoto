@@ -20,6 +20,9 @@ export const Dashboard = () => {
     .reduce((total, commande) => total + commande.total, 0);
   const recentOrders = commandes.slice(0, 6);
 
+  const topClients = [...clients].sort((a, b) => b.pointsTotal - a.pointsTotal).slice(0, 8);
+  const maxPoints = topClients[0]?.pointsTotal ?? 0;
+
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" style={{ marginBottom: 32 }}>
@@ -55,6 +58,29 @@ export const Dashboard = () => {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+      <section aria-labelledby="loyalty-top-title" style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: 24 }}>
+        <h2 id="loyalty-top-title" style={{ color: C.rose, fontSize: 12, textTransform: "uppercase", letterSpacing: ".2em" }}>Top fidélité</h2>
+        {topClients.length === 0 ? <p style={{ color: C.gris }}>Aucun client.</p> : null}
+        <div style={{ display: "grid", gap: 14 }}>
+          {topClients.map((client, index) => {
+            const percentage = maxPoints > 0 ? (client.pointsTotal / maxPoints) * 100 : 0;
+            return (
+              <div key={client.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span style={{ color: index < 3 ? C.rose : C.gris, fontWeight: 900, width: 22 }}>{index + 1}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 4 }}>
+                    <span style={{ fontSize: 13 }}>{client.nomPrenom}</span>
+                    <span style={{ color: C.rose, fontSize: 12 }}>{client.pointsTotal} pts</span>
+                  </div>
+                  <div role="img" aria-label={`${Math.round(percentage)} % du meilleur cumul`} style={{ background: C.grisMid, height: 4 }}>
+                    <motion.div initial={{ width: 0 }} animate={{ width: `${percentage}%` }} style={{ height: "100%", background: C.rose }} />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
     </motion.div>
