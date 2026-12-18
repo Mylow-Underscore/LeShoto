@@ -7,6 +7,7 @@ describe("navigation", () => {
       ["Accueil", "hero", "/"],
       ["Concept", "concept", "/#concept"],
       ["Menu", "menu", "/#menu"],
+      ["Boutique", "produits", "/boutique"],
       ["Le lieu", "le-lieu", "/#le-lieu"],
       ["Infos", "infos", "/#infos"],
     ]);
@@ -17,6 +18,7 @@ describe("navigation", () => {
       ["Accueil", "hero", "/"],
       ["Concept", "conceptmobile", "/#conceptmobile"],
       ["Menu", "menu", "/#menu"],
+      ["Boutique", "produits", "/boutique"],
       ["Le lieu", "le-lieu", "/#le-lieu"],
       ["Infos", "infosmobile", "/#infosmobile"],
     ]);

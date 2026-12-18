@@ -30,31 +30,30 @@ function MenuSlide({ section, si, scrollYProgress }: { section: typeof MENU_ITEM
   const CAT_ACCENTS = [COLORS.accent, "#5B8EFF", COLORS.gold];
   const catAccent = CAT_ACCENTS[si];
   return (
-    <div style={{ width: "100vw", minWidth: "100vw", height: "100vh", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: "160px 80px 80px", position: "relative" }}>
-      <div style={{ position: "absolute", bottom: 60, left: 80, fontWeight: 900, fontSize: "20vw", lineHeight: 1, color: "transparent", WebkitTextStroke: `1px ${catAccent}`, opacity: 0.06, userSelect: "none", pointerEvents: "none" }}>{String(si + 1).padStart(2, "0")}</div>
+    <div className="relative flex h-screen w-screen min-w-screen shrink-0 items-center justify-center px-20 pb-20 pt-40">
+      <div className="pointer-events-none absolute bottom-[60px] left-20 select-none text-[20vw] font-black leading-none text-transparent opacity-[0.06]" style={{ WebkitTextStroke: `1px ${catAccent}` }}>{String(si + 1).padStart(2, "0")}</div>
       <WavingCharacter2 />
-      <motion.div style={{ width: "100%", maxWidth: 900, y: cardY }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 20, marginBottom: 48 }}>
-          <div style={{ width: 48, height: 3, background: catAccent }} />
-          <h3 style={{ fontWeight: 900, fontSize: "clamp(32px, 4vw, 64px)", textTransform: "uppercase", letterSpacing: "-0.02em", margin: 0, color: COLORS.white }}>{section.cat}</h3>
-          <span style={{ color: COLORS.muted, fontSize: 13, letterSpacing: "0.3em" }}>{si + 1}/{total}</span>
+      <motion.div className="w-full max-w-[900px]" style={{ y: cardY }}>
+        <div className="mb-12 flex items-center gap-5">
+          <h3 className="m-0 text-[clamp(32px,4vw,64px)] font-black uppercase tracking-[-0.02em] text-[#F5F0FF]">{section.cat}</h3>
+          <span className="text-[13px] tracking-[0.3em] text-[#8B88A8]">{si + 1}/{total}</span>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, background: COLORS.border }}>
+        <div className="grid grid-cols-2 gap-0.5 bg-[#2A2A40]">
           {section.items.map((item, ii) => (
-            <motion.div key={item.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: ii * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} whileHover={{ background: COLORS.panel }} style={{ background: COLORS.deepInk, padding: "28px 32px", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, borderLeft: "3px solid transparent", transition: "border-color 0.2s" }} onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.borderLeftColor = catAccent; }} onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.borderLeftColor = "transparent"; }}>
+            <motion.div key={item.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: ii * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} whileHover={{ background: COLORS.panel }} className="flex items-start justify-between gap-4 border-l-0 bg-[#12121A] px-8 py-7 [transition:border-color_0.2s]" style={{ "--cat-accent": catAccent } as React.CSSProperties}>
               <div>
-                <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 6 }}>{item.name}</div>
-                <div style={{ color: COLORS.muted, fontSize: 13, lineHeight: 1.5 }}>{item.desc}</div>
+                <div className="mb-[6px] text-[17px] font-bold">{item.name}</div>
+                <div className="text-[13px] leading-[1.5] text-[#8B88A8]">{item.desc}</div>
               </div>
-              <div style={{ fontWeight: 900, fontSize: 18, color: catAccent, whiteSpace: "nowrap", marginTop: 2 }}>{item.price}</div>
+              <div className="mt-0.5 whitespace-nowrap text-[18px] font-black" style={{ color: catAccent }}>{item.price}</div>
             </motion.div>
           ))}
         </div>
       </motion.div>
       {si < total - 1 && (
-        <div style={{ position: "absolute", bottom: 48, right: 80, display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ color: COLORS.muted, fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase" }}>suivant</span>
-          <motion.div animate={{ x: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ color: catAccent, fontSize: 18 }}>→</motion.div>
+        <div className="absolute bottom-12 right-20 flex items-center gap-3">
+          <span className="text-[11px] uppercase tracking-[0.3em] text-[#8B88A8]">suivant</span>
+          <motion.div animate={{ x: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.4 }} className="text-[18px]" style={{ color: catAccent }}>→</motion.div>
         </div>
       )}
     </div>
@@ -69,19 +68,19 @@ function MenuBoissons() {
   const x = useTransform(scrollYProgress, [0, 1], [0, -(total - 1) * vw]);
 
   return (
-    <div className="max-md:hidden pt-16 md:flex relative" ref={containerRef} id="menu-desktop" style={{ height: `${total * 100}vh`, position: "relative" }}>
-      <div style={{ position: "sticky", top: 0, height: "100vh", overflow: "hidden", background: COLORS.deepInk, isolation: "isolate" }}>
+    <div className="max-md:hidden pt-16 md:flex relative" ref={containerRef} id="menu-desktop" style={{ height: `${total * 100}vh` }}>
+      <div className="sticky top-0 isolate h-screen overflow-hidden bg-[#12121A]">
         <HalftonePattern />
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 10, padding: "48px 80px 0", background: `linear-gradient(to bottom, ${COLORS.deepInk} 70%, transparent)` }}>
-          <p style={{ color: COLORS.accent, fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 8px" }}>— La carte </p>
-          <h2 style={{ fontSize: "clamp(28px, 3.5vw, 52px)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "-0.02em", margin: 0 }}>Ce qu&apos;on sert chez Le Shoto.</h2>
+        <div className="absolute inset-x-0 top-0 z-10 px-20 pt-12 [background:linear-gradient(to_bottom,#12121A_70%,transparent)]">
+          <p className="m-0 mb-2 text-[11px] font-bold normal-case tracking-[0.4em] text-[#FF66C4]">La carte</p>
+          <h2 className="m-0 text-[clamp(28px,3.5vw,52px)] font-black uppercase tracking-[-0.02em]">Ce qu&apos;on sert chez Le Shoto.</h2>
         </div>
-        <motion.div style={{ display: "flex", flexDirection: "row", width: `${total * 100}vw`, height: "100vh", x, alignItems: "center", willChange: "transform" }}>
+        <motion.div className="flex h-screen flex-row items-center will-change-transform" style={{ width: `${total * 100}vw`, x }}>
           {MENU_ITEMS.map((section, si) => (
             <MenuSlide key={section.cat} section={section} si={si} scrollYProgress={scrollYProgress} />
           ))}
         </motion.div>
-        <motion.div style={{ position: "absolute", bottom: 0, left: 0, width: "100%", height: 3, background: COLORS.accent, scaleX: scrollYProgress, transformOrigin: "left" }} />
+        <motion.div className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-[#FF66C4]" style={{ scaleX: scrollYProgress }} />
       </div>
     </div>
   );
@@ -96,19 +95,19 @@ function MenuSlideMobile({ section, si }: { section: typeof MENU_ITEMS[0]; si: n
     <div className="w-full min-w-full flex-shrink-0 flex items-center justify-center p-10 relative">
       <div className="absolute bottom-0 left-20 font-bold text-[20vw] leading-none text-transparent border-[1px] border-accent opacity-6" style={{ WebkitTextStroke: `1px ${catAccent}` }}>{String(si + 1).padStart(2, "0")}</div>
         <motion.div className="h-full w-full max-w-full">
-          <div style={{ display: "flex", alignItems: "center", gap: 20, marginBottom: 48 }}>
-            <div style={{ width: 48, height: 3, background: catAccent }} />
-            <h3 style={{ fontWeight: 900, fontSize: "clamp(28px, 4vw, 64px)", textTransform: "uppercase", letterSpacing: "-0.02em", margin: 0, color: COLORS.white }}>{section.cat}</h3>
-            <span style={{ color: COLORS.muted, fontSize: 13, letterSpacing: "0.3em" }}>{si + 1}/{total}</span>
+          <div className="mb-12 flex items-center gap-5">
+            <div className="h-[3px] w-12" style={{ background: catAccent }} />
+            <h3 className="m-0 text-[clamp(28px,4vw,64px)] font-black uppercase tracking-[-0.02em] text-[#F5F0FF]">{section.cat}</h3>
+            <span className="text-[13px] tracking-[0.3em] text-[#8B88A8]">{si + 1}/{total}</span>
           </div>
           <div className="grid grid-cols-1 gap-2 bg-border">
             {section.items.map((item, ii) => (
-              <motion.div key={item.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: ii * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} whileHover={{ background: COLORS.panel }} style={{ background: COLORS.deepInk, padding: "14px 26px", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, borderLeft: "3px solid transparent", transition: "border-color 0.2s" }} onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.borderLeftColor = catAccent; }} onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.borderLeftColor = "transparent"; }}>
+              <motion.div key={item.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: ii * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} whileHover={{ background: COLORS.panel }} className="flex items-start justify-between gap-4 border-l-0 bg-[#12121A] px-[26px] py-[14px] [transition:border-color_0.2s]" style={{ "--cat-accent": catAccent } as React.CSSProperties}>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 3 }}>{item.name}</div>
-                  <div style={{ color: COLORS.muted, fontSize: 10, lineHeight: 1.5 }}>{item.desc}</div>
+                  <div className="mb-[3px] text-[17px] font-bold">{item.name}</div>
+                  <div className="text-[10px] leading-[1.5] text-[#8B88A8]">{item.desc}</div>
                 </div>
-                <div style={{ fontWeight: 900, fontSize: 18, color: catAccent, whiteSpace: "nowrap", marginTop: 2 }}>{item.price}</div>
+                <div className="mt-0.5 whitespace-nowrap text-[18px] font-black" style={{ color: catAccent }}>{item.price}</div>
               </motion.div>
             ))}
           </div>
@@ -124,18 +123,18 @@ function MenuBoissonsMobile() {
 
   return (
     <div className="max-md:flex pt-16 md:hidden" ref={containerRef} id="menu-mobile">
-      <div style={{ position: "relative", height: `${total * 110}vh`, overflow: "hidden", background: COLORS.deepInk, isolation: "isolate" }}>
+      <div className="relative isolate overflow-hidden bg-[#12121A]" style={{ height: `${total * 110}vh` }}>
         <HalftonePattern />
-        <div style={{ position: "relative", top: 0, left: 0, right: 0, zIndex: 10, padding: "12px 20px 0", background: `linear-gradient(to bottom, ${COLORS.deepInk} 70%, transparent)` }}>
-          <p style={{ color: COLORS.accent, fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 8px" }}>— La carte </p>
-          <h2 style={{ fontSize: "clamp(28px, 3.5vw, 52px)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "-0.02em", margin: 0 }}>Ce qu&apos;on sert chez Le Shoto.</h2>
+        <div className="relative inset-x-0 top-0 z-10 px-5 pt-3 [background:linear-gradient(to_bottom,#12121A_70%,transparent)]">
+          <p className="m-0 mb-2 text-[11px] font-bold normal-case tracking-[0.4em] text-[#FF66C4]">La carte</p>
+          <h2 className="m-0 text-[clamp(28px,3.5vw,52px)] font-extrabold uppercase tracking-[-0.02em]">Ce qu&apos;on sert chez Le Shoto.</h2>
         </div>
-        <motion.div style={{ display: "flex", flexDirection: "column", alignItems: "center", willChange: "transform" }}>
+        <motion.div className="flex flex-col items-center will-change-transform">
           {MENU_ITEMS.map((section, si) => (
             <MenuSlideMobile key={section.cat} section={section} si={si} />
           ))}
         </motion.div>
-        <motion.div style={{ position: "absolute", bottom: 0, left: 0, width: "100%", height: 3, background: COLORS.accent, scaleX: scrollYProgress, transformOrigin: "left" }} />
+        <motion.div className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-[#FF66C4]" style={{ scaleX: scrollYProgress }} />
       </div>
     </div>
   );

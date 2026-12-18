@@ -3,7 +3,7 @@ import React from 'react';
 const WavingCharacter2: React.FC = () => {
     return (
         <>
-            <div className="max-md:hidden md:flex" style={styles.container}>
+            <div className="absolute bottom-5 left-5 z-10 h-[250px] w-[150px] max-md:hidden md:flex">
                 <style>
                     {`
                         @keyframes waveArm {
@@ -66,7 +66,7 @@ const WavingCharacter2: React.FC = () => {
                 </style>
 
                 {}
-                <div style={styles.svgContainer}>
+                <div className="h-full w-full">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="100%" height="100%">
                         <g transform="translate(60, 40)">
                             
@@ -88,7 +88,7 @@ const WavingCharacter2: React.FC = () => {
                 </div>
             </div>
 
-            <div className="max-md:flex md:hidden" style={styles.containermobile}>
+            <div className="absolute bottom-[25px] left-0 z-10 h-[200px] w-[100px] max-md:flex md:hidden">
                 <style>
                     {`
                         @keyframes waveArm {
@@ -151,7 +151,7 @@ const WavingCharacter2: React.FC = () => {
                 </style>
 
                 {}
-                <div style={styles.svgContainer}>
+                <div className="h-full w-full">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="100%" height="100%">
                         <g transform="translate(60, 40)">
                             <rect x="150" y="80" width="90" height="110" className="pink-stroke" />
@@ -177,29 +177,6 @@ const WavingCharacter2: React.FC = () => {
             </div>
         </>
     );
-};
-
-const styles = {
-    container: {
-        position: 'absolute' as const,
-        bottom: '20px',
-        left: '20px',
-        zIndex: 10,
-        width: '150px',
-        height: '250px',
-    },
-    containermobile: {
-        position: 'absolute' as const,
-        bottom: '25px',
-        left: '0px',
-        zIndex: 10,
-        width: '100px',
-        height: '200px',
-    },
-    svgContainer: {
-        width: '100%',
-        height: '100%',
-    }
 };
 
 export default WavingCharacter2;

@@ -68,33 +68,33 @@ export function CommandesSurPlace() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16, marginBottom: 24 }}>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 style={{ color: C.rose, fontSize: 14, textTransform: "uppercase", letterSpacing: ".2em", margin: "0 0 6px" }}>Commandes sur place</h2>
-          <p style={{ color: C.gris, fontSize: 13, margin: 0 }}>Création et suivi des ventes enregistrées directement au comptoir.</p>
+          <h2 className="m-[0_0_6px] text-[14px] uppercase tracking-[.2em] text-[#FF66C4]">Commandes sur place</h2>
+          <p className="m-0 text-[13px] text-[#BFBFBF]">Création et suivi des ventes enregistrées directement au comptoir.</p>
         </div>
-        <button type="button" aria-expanded={showForm} aria-controls="new-onsite-order" onClick={() => setShowForm((current) => !current)} style={{ background: C.bordeaux, color: C.blanc, border: "none", padding: "12px 18px", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".1em", cursor: "pointer" }}>
+        <button type="button" aria-expanded={showForm} aria-controls="new-onsite-order" onClick={() => setShowForm((current) => !current)} className="cursor-pointer border-none bg-[#80004E] px-[18px] py-3 font-extrabold uppercase tracking-[.1em] text-[#FFFFFF]">
           {showForm ? "Masquer le formulaire" : "+ Nouvelle commande"}
         </button>
       </div>
 
-      {showForm ? <div id="new-onsite-order" style={{ marginBottom: 32 }}><Commande /></div> : null}
+      {showForm ? <div id="new-onsite-order" className="mb-8"><Commande /></div> : null}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" style={{ marginBottom: 24 }}>
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="Commandes sur la période" value={periodOrders.length} color={C.rose} />
         <StatCard label="CA récupéré" value={formatPrice(recoveredCents)} color={C.success} sub="Sur la période sélectionnée" />
         <StatCard label="Points crédités" value={`${creditedPoints} pts`} color={C.warning} sub="Commandes récupérées" />
       </div>
 
       <section aria-label="Historique des commandes sur place">
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 18 }}>
+        <div className="mb-[18px] flex flex-wrap gap-2.5">
           <div>
             <label htmlFor="onsite-history-search" className="sr-only">Rechercher dans les commandes sur place</label>
-            <input id="onsite-history-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Client, code ou #ID" style={{ background: C.grisDark, color: C.blanc, border: `1px solid ${C.border}`, padding: 10 }} />
+            <input id="onsite-history-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Client, code ou #ID" className="border border-[#222222] bg-[#111111] p-2.5 text-[#FFFFFF]" />
           </div>
           <div>
             <label htmlFor="onsite-period" className="sr-only">Période</label>
-            <select id="onsite-period" value={period} onChange={(event) => setPeriod(event.target.value as Period)} style={{ background: C.grisDark, color: C.blanc, border: `1px solid ${C.border}`, padding: 10 }}>
+            <select id="onsite-period" value={period} onChange={(event) => setPeriod(event.target.value as Period)} className="border border-[#222222] bg-[#111111] p-2.5 text-[#FFFFFF]">
               <option value="mois">Mois en cours</option>
               <option value="30jours">30 derniers jours</option>
               <option value="toutes">Toutes les commandes</option>
@@ -102,7 +102,7 @@ export function CommandesSurPlace() {
           </div>
           <div>
             <label htmlFor="onsite-status-filter" className="sr-only">Statut</label>
-            <select id="onsite-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "tous" | OrderStatus)} style={{ background: C.grisDark, color: C.blanc, border: `1px solid ${C.border}`, padding: 10 }}>
+            <select id="onsite-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "tous" | OrderStatus)} className="border border-[#222222] bg-[#111111] p-2.5 text-[#FFFFFF]">
               <option value="tous">Tous les statuts</option>
               {ORDER_STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
@@ -110,29 +110,29 @@ export function CommandesSurPlace() {
         </div>
 
         <div aria-live="polite">
-          {statusError ? <p role="alert" style={{ color: C.error }}>{statusError}</p> : null}
-          {message ? <p style={{ color: C.success }}>{message}</p> : null}
+          {statusError ? <p role="alert" className="text-[#FF4444]">{statusError}</p> : null}
+          {message ? <p className="text-[#4FD080]">{message}</p> : null}
         </div>
 
-        <div style={{ display: "grid", gap: 12 }}>
-          {filteredOrders.length === 0 ? <p style={{ color: C.gris, background: C.grisDark, padding: 24 }}>Aucune commande sur place ne correspond à ces filtres.</p> : null}
+        <div className="grid gap-3">
+          {filteredOrders.length === 0 ? <p className="bg-[#111111] p-6 text-[#BFBFBF]">Aucune commande sur place ne correspond à ces filtres.</p> : null}
           {filteredOrders.map((commande) => (
-            <article key={commande.id} style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: 18 }}>
+            <article key={commande.id} className="border border-[#222222] bg-[#111111] p-[18px]">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto_auto] md:items-start">
                 <div>
-                  <h3 style={{ margin: "0 0 5px", fontSize: 16 }}>#{commande.id} · {commande.clientNom}</h3>
-                  <p style={{ color: C.gris, fontSize: 12, margin: "0 0 4px" }}>{commande.clientCode} · {formatDateTime(commande.createdAt)}</p>
-                  <p style={{ color: C.gris, fontSize: 12, margin: 0 }}>{ORDER_STATUS_LABELS[commande.statut]}{commande.statut === "recuperee" ? ` · +${pointsFromCents(commande.total)} pts` : ""}</p>
+                  <h3 className="m-[0_0_5px] text-[16px]">#{commande.id} · {commande.clientNom}</h3>
+                  <p className="m-[0_0_4px] text-[12px] text-[#BFBFBF]">{commande.clientCode} · {formatDateTime(commande.createdAt)}</p>
+                  <p className="m-0 text-[12px] text-[#BFBFBF]">{ORDER_STATUS_LABELS[commande.statut]}{commande.statut === "recuperee" ? ` · +${pointsFromCents(commande.total)} pts` : ""}</p>
                 </div>
-                <strong style={{ color: C.rose, fontSize: 19 }}>{formatPrice(commande.total)}</strong>
+                <strong className="text-[19px] text-[#FF66C4]">{formatPrice(commande.total)}</strong>
                 <div>
                   <label htmlFor={`onsite-status-${commande.id}`} className="sr-only">Statut de la commande {commande.id}</label>
-                  <select id={`onsite-status-${commande.id}`} value={commande.statut} disabled={updatingId !== null} onChange={(event) => updateStatus(commande, event.target.value as OrderStatus)} style={{ background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, padding: 10 }}>
+                  <select id={`onsite-status-${commande.id}`} value={commande.statut} disabled={updatingId !== null} onChange={(event) => updateStatus(commande, event.target.value as OrderStatus)} className="border border-[#222222] bg-[#1A1A1A] p-2.5 text-[#FFFFFF]">
                     {ORDER_STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </select>
                 </div>
               </div>
-              {commande.noteGlobale ? <p style={{ color: C.gris, fontSize: 13, lineHeight: 1.55, borderTop: `1px solid ${C.border}`, paddingTop: 12, marginBottom: 0 }}>{commande.noteGlobale}</p> : null}
+              {commande.noteGlobale ? <p className="mb-0 border-t border-[#222222] pt-3 text-[13px] leading-[1.55] text-[#BFBFBF]">{commande.noteGlobale}</p> : null}
             </article>
           ))}
         </div>

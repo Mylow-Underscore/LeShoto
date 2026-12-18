@@ -17,12 +17,12 @@ const cart: PanierSessionItem[] = [
   },
   {
     id: "item-a",
-    productId: "coque-shoto",
+    productId: "coque-custom",
     categorie: "Coques",
-    produit: "Coque Le Shoto",
+    produit: "Coque personnalisée",
     modele: null,
     quantite: 2,
-    prix: "19,90€",
+    prix: "24,90€",
     personnalise: true,
     noteClient: null,
   },
@@ -32,7 +32,7 @@ describe("catalogue", () => {
   it("contient des identifiants uniques et des prix entiers", () => {
     expect(new Set(PRODUCTS.map((product) => product.id)).size).toBe(PRODUCTS.length);
     expect(PRODUCTS.every((product) => Number.isSafeInteger(product.priceCents) && product.priceCents > 0)).toBe(true);
-    expect(formatPrice(4470)).toBe("44,70€");
+    expect(formatPrice(5470)).toBe("54,70€");
     expect(getProductById("inconnu")).toBeUndefined();
   });
 });

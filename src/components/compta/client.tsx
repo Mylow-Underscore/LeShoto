@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { useComptaData } from "@/components/compta/ComptaDataProvider";
-import { C, DataState } from "@/components/admin/ui";
+import { DataState } from "@/components/admin/ui";
 import { formatDate } from "@/lib/format";
 import type { ClientDTO } from "@/types/api";
 
@@ -68,50 +68,50 @@ export const Clients = () => {
 
   return (
     <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} aria-labelledby="compta-clients-title">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4" style={{ marginBottom: 24 }}>
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           ["Total clients", clients.length],
           ["Avec e-mail", clients.filter((client) => client.email).length],
           ["Avec téléphone", clients.filter((client) => client.tel).length],
           ["Bons disponibles", clients.reduce((total, client) => total + client.bonus, 0)],
         ].map(([label, value]) => (
-          <div key={label} style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: 16 }}>
-            <p style={{ color: C.gris, fontSize: 10, textTransform: "uppercase", margin: "0 0 4px" }}>{label}</p>
-            <p style={{ color: C.rose, fontSize: 24, fontWeight: 900, margin: 0 }}>{value}</p>
+          <div key={label} className="border border-[#222222] bg-[#111111] p-4">
+            <p className="m-0 mb-1 text-[10px] uppercase text-[#BFBFBF]">{label}</p>
+            <p className="m-0 text-2xl font-black text-[#FF66C4]">{value}</p>
           </div>
         ))}
       </div>
 
-      <div style={{ marginBottom: 16 }}>
-        <h2 id="compta-clients-title" style={{ color: C.rose, fontSize: 13, textTransform: "uppercase", letterSpacing: ".2em" }}>Clients ({displayedClients.length})</h2>
-        <label htmlFor="compta-client-search" style={{ display: "block", color: C.gris, fontSize: 11, marginBottom: 6 }}>Rechercher par nom, code, e-mail ou téléphone</label>
-        <input id="compta-client-search" type="search" value={search} onChange={(event) => updateSearch(event.target.value)} placeholder="Au moins 2 caractères" style={{ width: "100%", maxWidth: 520, background: C.grisDark, color: C.blanc, border: `1px solid ${C.border}`, padding: 12, boxSizing: "border-box" }} />
-        <div aria-live="polite" style={{ minHeight: 22, fontSize: 12 }}>
-          {normalizedSearch.length === 1 ? <p style={{ color: C.gris }}>Saisissez au moins 2 caractères.</p> : null}
-          {searchLoading ? <p role="status" style={{ color: C.gris }}>Recherche en cours…</p> : null}
-          {searchError ? <p role="alert" style={{ color: C.error }}>{searchError}</p> : null}
+      <div className="mb-4">
+        <h2 id="compta-clients-title" className="text-[13px] uppercase tracking-[0.2em] text-[#FF66C4]">Clients ({displayedClients.length})</h2>
+        <label htmlFor="compta-client-search" className="mb-1.5 block text-[11px] text-[#BFBFBF]">Rechercher par nom, code, e-mail ou téléphone</label>
+        <input id="compta-client-search" type="search" value={search} onChange={(event) => updateSearch(event.target.value)} placeholder="Au moins 2 caractères" className="box-border w-full max-w-[520px] border border-[#222222] bg-[#111111] p-3 text-[#F5F0FF]" />
+        <div aria-live="polite" className="min-h-[22px] text-xs">
+          {normalizedSearch.length === 1 ? <p className="text-[#BFBFBF]">Saisissez au moins 2 caractères.</p> : null}
+          {searchLoading ? <p role="status" className="text-[#BFBFBF]">Recherche en cours…</p> : null}
+          {searchError ? <p role="alert" className="text-[#FF4444]">{searchError}</p> : null}
         </div>
       </div>
 
-      <div style={{ overflowX: "auto", border: `1px solid ${C.border}` }}>
-        <table style={{ width: "100%", minWidth: 800, borderCollapse: "collapse", background: C.grisDark }}>
+      <div className="overflow-x-auto border border-[#222222]">
+        <table className="w-full min-w-[800px] border-collapse bg-[#111111]">
           <caption className="sr-only">Liste des clients et de leur fidélité</caption>
           <thead>
-            <tr style={{ background: C.grisMid, color: C.gris, textAlign: "left", fontSize: 11 }}>
-              {["Nom", "Points actuels", "Points cumulés", "Bons", "Téléphone", "Code", "Depuis"].map((heading) => <th key={heading} scope="col" style={{ padding: 12 }}>{heading}</th>)}
+            <tr className="bg-[#1A1A1A] text-left text-[11px] text-[#BFBFBF]">
+              {["Nom", "Points actuels", "Points cumulés", "Bons", "Téléphone", "Code", "Depuis"].map((heading) => <th key={heading} scope="col" className="p-3">{heading}</th>)}
             </tr>
           </thead>
           <tbody>
-            {displayedClients.length === 0 ? <tr><td colSpan={7} style={{ padding: 28, textAlign: "center", color: C.gris }}>Aucun client trouvé.</td></tr> : null}
+            {displayedClients.length === 0 ? <tr><td colSpan={7} className="p-7 text-center text-[#BFBFBF]">Aucun client trouvé.</td></tr> : null}
             {displayedClients.map((client) => (
-              <tr key={client.id} style={{ borderTop: `1px solid ${C.border}`, fontSize: 12 }}>
-                <td style={{ padding: 12 }}><strong>{client.nomPrenom}</strong><small style={{ display: "block", color: C.gris }}>{client.email || "E-mail non renseigné"}</small></td>
-                <td style={{ padding: 12 }}>{client.points}</td>
-                <td style={{ padding: 12 }}>{client.pointsTotal}</td>
-                <td style={{ padding: 12 }}>{client.bonus}</td>
-                <td style={{ padding: 12 }}>{client.tel || "Non renseigné"}</td>
-                <td style={{ padding: 12, color: C.rose }}>{client.code}</td>
-                <td style={{ padding: 12 }}>{formatDate(client.createdAt)}</td>
+              <tr key={client.id} className="border-t border-[#222222] text-xs">
+                <td className="p-3"><strong>{client.nomPrenom}</strong><small className="block text-[#BFBFBF]">{client.email || "E-mail non renseigné"}</small></td>
+                <td className="p-3">{client.points}</td>
+                <td className="p-3">{client.pointsTotal}</td>
+                <td className="p-3">{client.bonus}</td>
+                <td className="p-3">{client.tel || "Non renseigné"}</td>
+                <td className="p-3 text-[#FF66C4]">{client.code}</td>
+                <td className="p-3">{formatDate(client.createdAt)}</td>
               </tr>
             ))}
           </tbody>

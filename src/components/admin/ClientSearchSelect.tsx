@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { C } from "@/components/admin/ui";
 import type { ClientDTO } from "@/types/api";
 
 type ClientSearchSelectProps = {
@@ -109,8 +108,8 @@ export function ClientSearchSelect({
   const showResults = open && value.trim().length >= 2 && !selectionMade;
 
   return (
-    <div style={{ position: "relative" }}>
-      <label htmlFor={id} style={{ display: "block", color: C.gris, fontSize: 11, marginBottom: 6 }}>{label}</label>
+    <div className="relative">
+      <label htmlFor={id} className="mb-1.5 block text-[11px] text-[#BFBFBF]">{label}</label>
       <input
         id={id}
         type="search"
@@ -129,12 +128,12 @@ export function ClientSearchSelect({
         }}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        style={{ width: "100%", background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, padding: 11, boxSizing: "border-box" }}
+        className="box-border w-full border border-[#222222] bg-[#1A1A1A] p-[11px] text-[#FFFFFF]"
       />
 
-      <div aria-live="polite" style={{ minHeight: 18, fontSize: 11 }}>
-        {loading ? <span role="status" style={{ color: C.gris }}>Recherche en cours…</span> : null}
-        {error ? <span role="alert" style={{ color: C.error }}>{error}</span> : null}
+      <div aria-live="polite" className="min-h-[18px] text-[11px]">
+        {loading ? <span role="status" className="text-[#BFBFBF]">Recherche en cours…</span> : null}
+        {error ? <span role="alert" className="text-[#FF4444]">{error}</span> : null}
       </div>
 
       {showResults ? (
@@ -142,7 +141,7 @@ export function ClientSearchSelect({
           id={`${id}-results`}
           role="listbox"
           aria-label={`Résultats pour ${label}`}
-          style={{ position: "absolute", zIndex: 50, top: "calc(100% - 14px)", left: 0, right: 0, maxHeight: 300, overflowY: "auto", margin: 0, padding: 0, listStyle: "none", background: C.grisDark, border: `1px solid ${C.border}`, boxShadow: "0 12px 30px rgba(0,0,0,.45)" }}
+          className="absolute inset-x-0 top-[calc(100%_-_14px)] z-50 m-0 max-h-[300px] list-none overflow-y-auto border border-[#222222] bg-[#111111] p-0 shadow-[0_12px_30px_rgba(0,0,0,.45)]"
         >
           {results.map((client, index) => (
             <li
@@ -153,14 +152,14 @@ export function ClientSearchSelect({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => selectClient(client)}
               onMouseEnter={() => setActiveIndex(index)}
-              style={{ padding: "11px 12px", background: index === activeIndex ? C.bordeaux : "transparent", color: C.blanc, cursor: "pointer", borderBottom: `1px solid ${C.border}` }}
+              className={`cursor-pointer border-b border-[#222222] px-3 py-[11px] text-[#FFFFFF] ${index === activeIndex ? "bg-[#80004E]" : "bg-transparent"}`}
             >
-              <strong style={{ display: "block", fontSize: 13 }}>{client.nomPrenom}</strong>
-              <span style={{ color: C.gris, fontSize: 11 }}>{client.code} · {resultMeta(client)}</span>
+              <strong className="block text-[13px]">{client.nomPrenom}</strong>
+              <span className="text-[11px] text-[#BFBFBF]">{client.code} · {resultMeta(client)}</span>
             </li>
           ))}
           {!loading && !error && results.length === 0 ? (
-            <li style={{ padding: 12, color: C.gris, fontSize: 12 }}>Aucun client trouvé.</li>
+            <li className="p-3 text-[12px] text-[#BFBFBF]">Aucun client trouvé.</li>
           ) : null}
         </ul>
       ) : null}

@@ -16,7 +16,7 @@ export const Dashboard = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" style={{ marginBottom: 32 }}>
+      <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="Clients" value={clients.length} color={C.rose} />
         <StatCard label="Bons actifs" value={clients.reduce((total, client) => total + client.bonus, 0)} color={C.warning} sub={`${POINTS_BON} pts = ${VALEUR_BON}€`} />
         <StatCard
@@ -27,22 +27,22 @@ export const Dashboard = () => {
         />
       </div>
 
-      <section aria-labelledby="loyalty-top-title" style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: 24 }}>
-        <h2 id="loyalty-top-title" style={{ color: C.rose, fontSize: 12, textTransform: "uppercase", letterSpacing: ".2em" }}>Top fidélité</h2>
-        {topClients.length === 0 ? <p style={{ color: C.gris }}>Aucun client.</p> : null}
-        <div style={{ display: "grid", gap: 14 }}>
+      <section aria-labelledby="loyalty-top-title" className="border border-[#222222] bg-[#111111] p-6">
+        <h2 id="loyalty-top-title" className="text-xs uppercase tracking-[0.2em] text-[#FF66C4]">Top fidélité</h2>
+        {topClients.length === 0 ? <p className="text-[#BFBFBF]">Aucun client.</p> : null}
+        <div className="grid gap-3.5">
           {topClients.map((client, index) => {
             const percentage = maxPoints > 0 ? (client.pointsTotal / maxPoints) * 100 : 0;
             return (
-              <div key={client.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <span style={{ color: index < 3 ? C.rose : C.gris, fontWeight: 900, width: 22 }}>{index + 1}</span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 4 }}>
-                    <span style={{ fontSize: 13 }}>{client.nomPrenom}</span>
-                    <span style={{ color: C.rose, fontSize: 12 }}>{client.pointsTotal} pts</span>
+              <div key={client.id} className="flex items-center gap-3">
+                <span className={`w-[22px] font-black ${index < 3 ? "text-[#FF66C4]" : "text-[#BFBFBF]"}`}>{index + 1}</span>
+                <div className="flex-1">
+                  <div className="mb-1 flex justify-between gap-3">
+                    <span className="text-[13px]">{client.nomPrenom}</span>
+                    <span className="text-xs text-[#FF66C4]">{client.pointsTotal} pts</span>
                   </div>
-                  <div role="img" aria-label={`${Math.round(percentage)} % du meilleur cumul`} style={{ background: C.grisMid, height: 4 }}>
-                    <motion.div initial={{ width: 0 }} animate={{ width: `${percentage}%` }} style={{ height: "100%", background: C.rose }} />
+                  <div role="img" aria-label={`${Math.round(percentage)} % du meilleur cumul`} className="h-1 bg-[#1A1A1A]">
+                    <motion.div initial={{ width: 0 }} animate={{ width: `${percentage}%` }} className="h-full bg-[#FF66C4]" />
                   </div>
                 </div>
               </div>

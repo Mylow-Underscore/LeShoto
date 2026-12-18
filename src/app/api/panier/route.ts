@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, PanierSessionItem } from "@/lib/session";
-import { formatPrice, getProductById } from "@/lib/catalog";
+import { formatPrice } from "@/lib/catalog";
+import { resolveBoutiqueProduct } from "@/lib/boutiqueCatalog";
 
 // The encrypted session itself is a browser cookie: keep the payload well below
 // the usual 4 KB cookie limit.
@@ -31,15 +32,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Connecte-toi pour ajouter au panier." }, { status: 401 });
     }
     const body = await req.json();
-    const { productId, modele, quantite, noteClient } = body;
-    const product = getProductById(productId);
+    const { productId, quantite, noteClient } = body;
     const normalizedQuantity = quantite === undefined ? 1 : quantite;
 
+    if (!Number.isInteger(normalizedQuantity) || normalizedQuantity < 1 || normalizedQuantity > MAX_ITEM_QUANTITY) {
+      return NextResponse.json({ error: `La quantité doit être comprise entre 1 et ${MAX_ITEM_QUANTITY}.` }, { status: 400 });
+    }
+    const product = await resolveBoutiqueProduct(productId);
     if (!product) {
       return NextResponse.json({ error: "Produit invalide." }, { status: 400 });
     }
-    if (!Number.isInteger(normalizedQuantity) || normalizedQuantity < 1 || normalizedQuantity > MAX_ITEM_QUANTITY) {
-      return NextResponse.json({ error: `La quantité doit être comprise entre 1 et ${MAX_ITEM_QUANTITY}.` }, { status: 400 });
+    if (product.priceCents < 1) {
+      return NextResponse.json({ error: "Le prix de cet article n’est pas encore défini." }, { status: 409 });
+    }
+    if (!product.available || normalizedQuantity > product.quantity) {
+      return NextResponse.json({ error: "Cet article n’est plus disponible en quantité suffisante." }, { status: 409 });
     }
     const items = getPanier(session);
     if (items.length >= MAX_CART_ITEMS) {
@@ -50,7 +57,7 @@ export async function POST(req: NextRequest) {
       productId: product.id,
       categorie: product.category,
       produit: product.name,
-      modele: typeof modele === "string" ? modele.trim() || null : null,
+      modele: null,
       quantite: normalizedQuantity,
       prix: formatPrice(product.priceCents),
       personnalise: Boolean(product.customizable),

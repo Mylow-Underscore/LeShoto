@@ -1,4 +1,4 @@
-export const PRODUCT_CATEGORIES = ["Coques", "Goodies", "Figurines"] as const;
+export const PRODUCT_CATEGORIES = ["Mangas", "Coques", "Goodies", "Figurines"] as const;
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
@@ -8,19 +8,18 @@ export type Product = {
   category: ProductCategory;
   priceCents: number;
   description: string;
-  emoji: string;
+  image: string;
+  imageAlt: string;
   customizable?: boolean;
 };
 
 export const PRODUCTS: readonly Product[] = [
-  { id: "coque-shoto", name: "Coque Le Shoto", category: "Coques", priceCents: 1990, description: "Coque protectrice exclusive, finition mate.", emoji: "📱", customizable: true },
-  { id: "coque-anime", name: "Coque anime", category: "Coques", priceCents: 1990, description: "Choisis ton univers préféré parmi nos visuels du moment.", emoji: "⚡", customizable: true },
-  { id: "coque-custom", name: "Coque personnalisée", category: "Coques", priceCents: 2490, description: "Ton image, ton personnage ou ton idée sur une coque unique.", emoji: "🎨", customizable: true },
-  { id: "porte-cle-shoto", name: "Porte-clés Le Shoto", category: "Goodies", priceCents: 690, description: "Le petit compagnon à accrocher partout.", emoji: "🔑" },
-  { id: "tote-bag", name: "Tote bag manga", category: "Goodies", priceCents: 1490, description: "Pour tes mangas, tes courses et tes trouvailles.", emoji: "🛍️" },
-  { id: "sticker-pack", name: "Pack de stickers", category: "Goodies", priceCents: 490, description: "Une sélection de stickers pour customiser ton univers.", emoji: "✨" },
-  { id: "figurine-mystere", name: "Figurine mystère", category: "Figurines", priceCents: 1290, description: "Une figurine surprise à découvrir en boutique.", emoji: "🗿" },
-  { id: "figurine-collector", name: "Figurine collector", category: "Figurines", priceCents: 2990, description: "Pièces en quantité limitée selon les arrivages.", emoji: "🏆" },
+  { id: "manga", name: "Manga", category: "Mangas", priceCents: 790, description: "Un manga à choisir parmi les rayons de la bibliothèque du Shoto.", image: "/boutique/optimized/WA0007-1600.webp", imageAlt: "Étagères remplies de mangas dans la bibliothèque du Shoto" },
+  { id: "coque-custom", name: "Coque personnalisée", category: "Coques", priceCents: 2490, description: "Ton image, ton personnage ou ton idée sur une coque unique.", image: "/boutique/optimized/WA0029-1600.webp", imageAlt: "Sélection d’objets et de visuels personnalisables dans la boutique", customizable: true },
+  { id: "porte-cle-shoto", name: "Porte-clès", category: "Goodies", priceCents: 690, description: "Le petit compagnon à accrocher partout.", image: "/boutique/optimized/WA0058-1600.webp", imageAlt: "Peluche et petits accessoires manga sur un présentoir" },
+  { id: "tote-bag", name: "Tote bag manga", category: "Goodies", priceCents: 1490, description: "Pour tes mangas, tes courses et tes trouvailles.", image: "/boutique/optimized/WA0003-1600.webp", imageAlt: "Tote bags manga accrochés près du comptoir du Shoto" },
+  { id: "sticker-pack", name: "Pack de stickers", category: "Goodies", priceCents: 490, description: "Une sélection de stickers pour customiser ton univers.", image: "/boutique/optimized/WA0055-1600.webp", imageAlt: "Badges et petites illustrations à collectionner sur un présentoir" },
+  { id: "figurine-collector", name: "Figurine collector", category: "Figurines", priceCents: 2990, description: "Pièces en quantité limitée selon les arrivages.", image: "/boutique/optimized/WA0042-1600.webp", imageAlt: "Gros plan sur des figurines collector dans une vitrine" },
 ];
 
 export function getProductById(id: unknown): Product | undefined {

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useAdminData } from "@/components/admin/AdminDataProvider";
-import { C, DataState } from "@/components/admin/ui";
+import { DataState } from "@/components/admin/ui";
 import { ClientSearchSelect } from "@/components/admin/ClientSearchSelect";
 import { parseEuroAmountToCents } from "@/lib/loyalty";
 
@@ -73,11 +73,11 @@ export const Commande = () => {
   const selectedClient = clients.find((client) => client.code === form.codeclient);
 
   return (
-    <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} aria-labelledby="onsite-order-title" style={{ maxWidth: 720, background: C.grisDark, border: `1px solid ${C.border}`, padding: "24px" }}>
-      <h2 id="onsite-order-title" style={{ color: C.rose, fontSize: 12, letterSpacing: ".25em", textTransform: "uppercase", marginTop: 0 }}>Ajouter une commande sur place</h2>
-      <p style={{ color: C.gris, fontSize: 13, lineHeight: 1.6 }}>La commande est marquée comme récupérée et les points sont crédités dans la même transaction. Une relance identique ne crée pas de doublon.</p>
+    <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} aria-labelledby="onsite-order-title" className="max-w-[720px] border border-[#222222] bg-[#111111] p-6">
+      <h2 id="onsite-order-title" className="mt-0 text-[12px] uppercase tracking-[.25em] text-[#FF66C4]">Ajouter une commande sur place</h2>
+      <p className="text-[13px] leading-[1.6] text-[#BFBFBF]">La commande est marquée comme récupérée et les points sont crédités dans la même transaction. Une relance identique ne crée pas de doublon.</p>
 
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: 18, marginTop: 24 }}>
+      <form onSubmit={handleSubmit} className="mt-6 grid gap-[18px]">
         <div>
           <ClientSearchSelect
             id="onsite-client"
@@ -87,31 +87,31 @@ export const Commande = () => {
             onChange={(value) => updateForm("codeclient", value)}
             onSelect={(client) => updateForm("codeclient", client.code)}
           />
-          {selectedClient ? <p style={{ color: C.gris, fontSize: 12 }}>Solde actuel : {selectedClient.points} pts · {selectedClient.bonus} bon(s)</p> : null}
+          {selectedClient ? <p className="text-[12px] text-[#BFBFBF]">Solde actuel : {selectedClient.points} pts · {selectedClient.bonus} bon(s)</p> : null}
         </div>
 
         <div>
-          <label htmlFor="onsite-amount" style={{ display: "block", color: C.gris, fontSize: 11, marginBottom: 8 }}>Montant de la commande (€)</label>
-          <input id="onsite-amount" type="number" min="0.01" step="0.01" inputMode="decimal" required value={form.points} onChange={(event) => updateForm("points", event.target.value)} placeholder="Ex : 19.90" style={{ width: "100%", background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, padding: 12, boxSizing: "border-box" }} />
+          <label htmlFor="onsite-amount" className="mb-2 block text-[11px] text-[#BFBFBF]">Montant de la commande (€)</label>
+          <input id="onsite-amount" type="number" min="0.01" step="0.01" inputMode="decimal" required value={form.points} onChange={(event) => updateForm("points", event.target.value)} placeholder="Ex : 19.90" className="box-border w-full border border-[#222222] bg-[#1A1A1A] p-3 text-[#FFFFFF]" />
         </div>
 
         <div>
-          <label htmlFor="onsite-details" style={{ display: "block", color: C.gris, fontSize: 11, marginBottom: 8 }}>Détail de la commande</label>
-          <textarea id="onsite-details" required maxLength={1000} rows={4} value={form.details} onChange={(event) => updateForm("details", event.target.value)} placeholder="Produits, quantités et précisions…" style={{ width: "100%", background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, padding: 12, resize: "vertical", boxSizing: "border-box" }} />
-          <p style={{ color: C.gris, fontSize: 11, textAlign: "right" }}>{form.details.length}/1000</p>
+          <label htmlFor="onsite-details" className="mb-2 block text-[11px] text-[#BFBFBF]">Détail de la commande</label>
+          <textarea id="onsite-details" required maxLength={1000} rows={4} value={form.details} onChange={(event) => updateForm("details", event.target.value)} placeholder="Produits, quantités et précisions…" className="box-border w-full resize-y border border-[#222222] bg-[#1A1A1A] p-3 text-[#FFFFFF]" />
+          <p className="text-right text-[11px] text-[#BFBFBF]">{form.details.length}/1000</p>
         </div>
 
         <div aria-live="polite">
-          {formError ? <p role="alert" style={{ color: C.error }}>{formError}</p> : null}
+          {formError ? <p role="alert" className="text-[#FF4444]">{formError}</p> : null}
           {result ? (
-            <p style={{ color: C.success }}>
+            <p className="text-[#4FD080]">
               {result.duplicate ? `Commande #${result.id} déjà enregistrée : aucun doublon créé.` : `Commande #${result.id} créée avec succès.`}
               {!result.duplicate && result.points > 0 ? ` +${result.points} points crédités.` : ""}
             </p>
           ) : null}
         </div>
 
-        <button type="submit" disabled={creating} style={{ background: creating ? C.grisMid : C.bordeaux, color: C.blanc, border: "none", padding: 14, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".12em", cursor: creating ? "wait" : "pointer" }}>
+        <button type="submit" disabled={creating} className={`border-none p-[14px] font-extrabold uppercase tracking-[.12em] text-[#FFFFFF] ${creating ? "cursor-wait bg-[#1A1A1A]" : "cursor-pointer bg-[#80004E]"}`}>
           {creating ? "Création…" : "Créer la commande"}
         </button>
       </form>

@@ -242,7 +242,7 @@ export default function ComptePage() {
             {getInitials(client.nomPrenom)}
           </div>
           <div style={{ minWidth: 0 }}>
-            <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 4px" }}>— Mon compte</p>
+            <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.4em", textTransform: "none", fontWeight: 700, margin: "0 0 4px" }}>Mon compte</p>
             <h1 style={{ fontSize: "clamp(22px, 4vw, 44px)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "-0.03em", lineHeight: 1, margin: "0 0 8px", overflowWrap: "anywhere" }}>{client.nomPrenom}</h1>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <span style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "4px 12px", fontSize: 14, fontWeight: 700, letterSpacing: "0.2em", color: C.rose }}>{client.code}</span>

@@ -9,8 +9,9 @@ import { CommandesSurPlace } from "@/components/admin/CommandesSurPlace";
 import { Points } from "@/components/admin/points";
 import { Clients } from "@/components/admin/clients";
 import { CommandesEnLigne } from "@/components/admin/commande en ligne";
+import { Stock } from "@/components/admin/Stock";
 
-type Tab = "dashboard" | "clients" | "en-ligne" | "sur-place" | "points";
+type Tab = "dashboard" | "clients" | "en-ligne" | "sur-place" | "points" | "stock";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "dashboard", label: "Dashboard" },
@@ -18,6 +19,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "en-ligne", label: "Commandes en ligne" },
   { key: "sur-place", label: "Commande sur place" },
   { key: "points", label: "Points fidélité" },
+  { key: "stock", label: "Stock" },
 ];
 
 function AdminContent() {
@@ -60,6 +62,7 @@ function AdminContent() {
           {activeTab === "en-ligne" ? <CommandesEnLigne /> : null}
           {activeTab === "sur-place" ? <CommandesSurPlace /> : null}
           {activeTab === "points" ? <Points /> : null}
+          {activeTab === "stock" ? <Stock /> : null}
         </div>
       </main>
     </div>

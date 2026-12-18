@@ -3,7 +3,7 @@ import React from 'react';
 const WavingCharacter3: React.FC = () => {
     return (
         <>
-            <div className="max-md:hidden md:flex" style={styles.container}>
+            <div className="absolute bottom-5 left-5 z-10 h-[300px] w-[220px] max-md:hidden md:flex">
                 <style>
                     {`
                         @keyframes pulseSpark {
@@ -32,7 +32,7 @@ const WavingCharacter3: React.FC = () => {
                     `}
                 </style>
 
-                <div style={styles.svgContainer}>
+                <div className="h-full w-full">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 600" width="100%" height="100%">
                         <g transform="translate(30, 40)">
                             {}
@@ -81,7 +81,7 @@ const WavingCharacter3: React.FC = () => {
             </div>
 
             {}
-            <div className="max-md:flex md:hidden" style={styles.containermobile}>
+            <div className="absolute top-0 right-5 z-10 h-[180px] w-[120px] max-md:flex md:hidden">
                 <style>
                     {`
                         @keyframes pulseSparkMobile {
@@ -96,7 +96,7 @@ const WavingCharacter3: React.FC = () => {
                         .spark-6 { animation: pulseSpark 2.3s ease-in-out infinite 0.4s; transform-origin: 390px 180px; }
                     `}
                 </style>
-                <div style={styles.svgContainer}>
+                <div className="h-full w-full">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 600" width="100%" height="100%">
                         <g transform="translate(30, 40)">
                             <g className="spark-1">
@@ -133,29 +133,6 @@ const WavingCharacter3: React.FC = () => {
             </div>
         </>
     );
-};
-
-const styles = {
-    container: {
-        position: 'absolute' as const,
-        bottom: '20px',
-        left: '20px',
-        zIndex: 10,
-        width: '220px',
-        height: '300px',
-    },
-    containermobile: {
-        position: 'absolute' as const,
-        top: '0px',
-        right: '20px',
-        zIndex: 10,
-        width: '120px',
-        height: '180px',
-    },
-    svgContainer: {
-        width: '100%',
-        height: '100%',
-    }
 };
 
 export default WavingCharacter3;

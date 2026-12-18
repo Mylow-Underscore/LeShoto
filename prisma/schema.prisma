@@ -114,6 +114,55 @@ model CommandeLigne {
   @@map("CommandeLigne")
 }
 
+model Stock {
+  id        Int      @id @default(autoincrement())
+  productId String   @unique @map("product_id")
+  quantity  Int      @default(0)
+  reserved  Int      @default(0)
+  priceCents Int     @default(0) @map("price_cents")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  manga Manga?
+  coque Coque?
+
+  @@map("Stock")
+}
+
+model Manga {
+  id        Int      @id @default(autoincrement())
+  stockId   Int      @unique @map("stock_id")
+  title     String
+  tome      Int
+  publisher String
+  coverKey  String?  @map("cover_key")
+  coverUrl  String?  @db.Text @map("cover_url")
+  coverSource String? @map("cover_source")
+  coverStatus String @default("pending") @map("cover_status")
+  coverCheckedAt DateTime? @map("cover_checked_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  stock Stock @relation(fields: [stockId], references: [id], onDelete: Cascade)
+
+  @@unique([publisher, title, tome])
+  @@map("Manga")
+}
+
+model Coque {
+  id        Int      @id @default(autoincrement())
+  stockId   Int      @unique @map("stock_id")
+  brand     String
+  model     String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  stock Stock @relation(fields: [stockId], references: [id], onDelete: Cascade)
+
+  @@unique([brand, model])
+  @@map("Coque")
+}
+
 model Logs_Points_Fidelite {
   id             Int      @id @default(autoincrement())
   clientCode     String   @map("client_code")

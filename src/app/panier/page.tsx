@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { formatPrice, getProductById, PRODUCTS } from "@/lib/catalog";
+import { formatPrice } from "@/lib/catalog";
+import { parseEuroAmountToCents } from "@/lib/loyalty";
 import type { PanierItemDTO } from "@/types/api";
 
 const C = {
@@ -33,9 +34,7 @@ interface OrderResponse {
 }
 
 function getUnitPriceCents(item: PanierItemDTO): number {
-  const product = (item.productId ? getProductById(item.productId) : undefined)
-    ?? PRODUCTS.find((candidate) => candidate.name === item.produit && candidate.category === item.categorie);
-  return product?.priceCents ?? 0;
+  return parseEuroAmountToCents(item.prix) ?? 0;
 }
 
 export default function PanierPage() {
@@ -184,7 +183,7 @@ export default function PanierPage() {
 
       <main style={{ maxWidth: 900, margin: "0 auto", padding: "clamp(32px, 6vw, 60px) clamp(16px, 4vw, 32px)" }}>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.4em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 8px" }}>— Mon panier</p>
+          <p style={{ color: C.rose, fontSize: 11, letterSpacing: "0.4em", textTransform: "none", fontWeight: 700, margin: "0 0 8px" }}>Mon panier</p>
           <h1 style={{ fontSize: "clamp(28px, 5vw, 56px)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "-0.03em", lineHeight: 1, margin: "0 0 32px" }}>
             {ordered ? "Commande confirmée" : items.length === 0 ? "Panier vide" : `${items.length} article${items.length > 1 ? "s" : ""}`}
           </h1>

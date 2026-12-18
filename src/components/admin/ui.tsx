@@ -26,11 +26,11 @@ export function StatCard({ label, value, color, sub }: {
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: "20px 22px" }}
+      className="border border-[#222222] bg-[#111111] px-[22px] py-5"
     >
-      <p style={{ color: C.gris, fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", margin: "0 0 6px" }}>{label}</p>
-      <p style={{ color, fontWeight: 900, fontSize: 30, margin: "0 0 2px", letterSpacing: "-0.02em" }}>{value}</p>
-      {sub ? <p style={{ color: "#666", fontSize: 11, margin: 0 }}>{sub}</p> : null}
+      <p className="m-[0_0_6px] text-[10px] uppercase tracking-[0.25em] text-[#BFBFBF]">{label}</p>
+      <p className="m-[0_0_2px] text-[30px] font-black tracking-[-0.02em]" style={{ color }}>{value}</p>
+      {sub ? <p className="m-0 text-[11px] text-[#666]">{sub}</p> : null}
     </motion.div>
   );
 }
@@ -40,12 +40,12 @@ export function DataState({ loading, error, onRetry }: {
   error: string;
   onRetry: () => void;
 }) {
-  if (loading) return <p role="status" style={{ color: C.gris, padding: "32px 0" }}>Chargement des données…</p>;
+  if (loading) return <p role="status" className="px-0 py-8 text-[#BFBFBF]">Chargement des données…</p>;
   if (error) {
     return (
-      <div role="alert" style={{ color: C.error, padding: "20px", border: `1px solid ${C.error}` }}>
+      <div role="alert" className="border border-[#FF4444] p-5 text-[#FF4444]">
         <p>{error}</p>
-        <button type="button" onClick={onRetry} style={{ marginTop: 12, padding: "8px 12px", cursor: "pointer" }}>Réessayer</button>
+        <button type="button" onClick={onRetry} className="mt-3 cursor-pointer px-3 py-2">Réessayer</button>
       </div>
     );
   }

@@ -27,7 +27,7 @@ describe("POST /api/panier", () => {
     const request = new NextRequest("http://localhost/api/panier", {
       method: "POST",
       body: JSON.stringify({
-        productId: "coque-shoto",
+        productId: "coque-custom",
         quantite: 2,
         prix: "0,01€",
         produit: "Produit falsifié",
@@ -41,10 +41,10 @@ describe("POST /api/panier", () => {
 
     expect(response.status).toBe(200);
     expect(data.item).toMatchObject({
-      productId: "coque-shoto",
+      productId: "coque-custom",
       categorie: "Coques",
-      produit: "Coque Le Shoto",
-      prix: "19,90€",
+      produit: "Coque personnalisée",
+      prix: "24,90€",
       quantite: 2,
       personnalise: true,
     });
@@ -60,7 +60,7 @@ describe("POST /api/panier", () => {
 
     const excessiveQuantity = await POST(new NextRequest("http://localhost/api/panier", {
       method: "POST",
-      body: JSON.stringify({ productId: "coque-shoto", quantite: 21 }),
+      body: JSON.stringify({ productId: "coque-custom", quantite: 21 }),
     }));
     expect(excessiveQuantity.status).toBe(400);
     expect(mocks.session.save).not.toHaveBeenCalled();

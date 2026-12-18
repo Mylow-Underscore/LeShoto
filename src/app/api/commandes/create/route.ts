@@ -3,7 +3,9 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession, type PanierSessionItem } from "@/lib/session";
 import { sendCommandeConfirmation, sendCommandeNotifAdmin } from "@/lib/mailer";
-import { formatPrice, getProductById, PRODUCTS, type Product } from "@/lib/catalog";
+import { formatPrice } from "@/lib/catalog";
+import { resolveBoutiqueProduct } from "@/lib/boutiqueCatalog";
+import type { BoutiqueCatalogItem } from "@/types/boutique";
 import { createOnlineOrderKey, isUniqueConstraintError } from "@/lib/orders";
 
 const MAX_ITEM_QUANTITY = 50;
@@ -11,14 +13,6 @@ const MAX_ORDER_NOTE_LENGTH = 10000;
 
 type OrderWithLines = Prisma.CommandeEnLigneGetPayload<{ include: { lignes: true } }>;
 type OrderResult = { commande: OrderWithLines; created: boolean };
-
-function findCartProduct(item: PanierSessionItem): Product | undefined {
-  if (item.productId) return getProductById(item.productId);
-
-  return PRODUCTS.find(
-    (product) => product.name === item.produit && product.category === item.categorie,
-  );
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -52,15 +46,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Ton panier est vide." }, { status: 400 });
     }
 
-    const itemsWithProducts: { item: PanierSessionItem; product: Product }[] = [];
+    const itemsWithProducts: { item: PanierSessionItem; product: BoutiqueCatalogItem }[] = [];
 
     for (const item of panierItems) {
-      const product = findCartProduct(item);
-
-      if (!product || !Number.isInteger(item.quantite) || item.quantite < 1 || item.quantite > MAX_ITEM_QUANTITY) {
+      if (!Number.isInteger(item.quantite) || item.quantite < 1 || item.quantite > MAX_ITEM_QUANTITY) {
         return NextResponse.json(
           { error: "Ton panier contient un article ou une quantité invalide. Actualise-le avant de commander." },
           { status: 400 },
+        );
+      }
+
+      const product = await resolveBoutiqueProduct(item.productId);
+      if (!product || !product.available || item.quantite > product.quantity || product.priceCents < 1) {
+        return NextResponse.json(
+          { error: "Un article de ton panier n’est plus disponible ou son prix n’est pas défini. Actualise-le avant de commander." },
+          { status: 409 },
         );
       }
 

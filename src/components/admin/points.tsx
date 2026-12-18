@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { useAdminData } from "@/components/admin/AdminDataProvider";
-import { C, DataState } from "@/components/admin/ui";
+import { DataState } from "@/components/admin/ui";
 import { ClientSearchSelect } from "@/components/admin/ClientSearchSelect";
 import { VALEUR_BON } from "@/constants";
 
@@ -19,9 +19,9 @@ function OperationButtons({ value, onChange, name }: {
   name: string;
 }) {
   return (
-    <div role="group" aria-label={name} style={{ display: "flex", gap: 8 }}>
+    <div role="group" aria-label={name} className="flex gap-2">
       {(["ajouter", "retirer"] as const).map((operation) => (
-        <button key={operation} type="button" aria-pressed={value === operation} onClick={() => onChange(operation)} style={{ flex: 1, background: value === operation ? C.bordeaux : C.grisMid, color: C.blanc, border: `1px solid ${value === operation ? C.rose : C.border}`, padding: 10, cursor: "pointer" }}>
+        <button key={operation} type="button" aria-pressed={value === operation} onClick={() => onChange(operation)} className={`flex-1 cursor-pointer border p-2.5 text-[#FFFFFF] ${value === operation ? "border-[#FF66C4] bg-[#80004E]" : "border-[#222222] bg-[#1A1A1A]"}`}>
           {operation === "ajouter" ? "+ Ajouter" : "− Retirer"}
         </button>
       ))}
@@ -118,10 +118,10 @@ export const Points = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <form onSubmit={submitPoints} style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: 24 }}>
-        <h2 style={{ color: C.rose, fontSize: 12, textTransform: "uppercase", letterSpacing: ".2em" }}>Ajuster les points</h2>
-        <p style={{ color: C.gris, fontSize: 13 }}>Le solde disponible et le cumul gagné sont mis à jour dans une transaction avec l’historique.</p>
-        <div style={{ display: "grid", gap: 14 }}>
+      <form onSubmit={submitPoints} className="border border-[#222222] bg-[#111111] p-6">
+        <h2 className="text-[12px] uppercase tracking-[.2em] text-[#FF66C4]">Ajuster les points</h2>
+        <p className="text-[13px] text-[#BFBFBF]">Le solde disponible et le cumul gagné sont mis à jour dans une transaction avec l’historique.</p>
+        <div className="grid gap-[14px]">
           <ClientSearchSelect
             id="points-client"
             label="Client"
@@ -136,28 +136,28 @@ export const Points = () => {
               setPointsForm((current) => ({ ...current, clientId: String(client.id) }));
             }}
           />
-          {selectedPointsClient ? <p style={{ color: C.gris, fontSize: 12 }}>Cumul gagné : {selectedPointsClient.pointsTotal} pts · Niveau {selectedPointsClient.level ?? selectedPointsClient.niveau ?? 0}</p> : null}
+          {selectedPointsClient ? <p className="text-[12px] text-[#BFBFBF]">Cumul gagné : {selectedPointsClient.pointsTotal} pts · Niveau {selectedPointsClient.level ?? selectedPointsClient.niveau ?? 0}</p> : null}
           <OperationButtons name="Opération sur les points" value={pointsForm.operation} onChange={(operation) => setPointsForm((current) => ({ ...current, operation }))} />
           <div>
             <label htmlFor="points-amount">Montant en points</label>
-            <input id="points-amount" required type="number" min="1" step="1" value={pointsForm.montant} onChange={(event) => setPointsForm((current) => ({ ...current, montant: event.target.value }))} style={{ width: "100%", marginTop: 6, padding: 11, background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, boxSizing: "border-box" }} />
+            <input id="points-amount" required type="number" min="1" step="1" value={pointsForm.montant} onChange={(event) => setPointsForm((current) => ({ ...current, montant: event.target.value }))} className="mt-1.5 box-border w-full border border-[#222222] bg-[#1A1A1A] p-[11px] text-[#FFFFFF]" />
           </div>
           <div>
             <label htmlFor="points-reason">Raison (optionnel)</label>
-            <input id="points-reason" maxLength={300} value={pointsForm.raison} onChange={(event) => setPointsForm((current) => ({ ...current, raison: event.target.value }))} style={{ width: "100%", marginTop: 6, padding: 11, background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, boxSizing: "border-box" }} />
+            <input id="points-reason" maxLength={300} value={pointsForm.raison} onChange={(event) => setPointsForm((current) => ({ ...current, raison: event.target.value }))} className="mt-1.5 box-border w-full border border-[#222222] bg-[#1A1A1A] p-[11px] text-[#FFFFFF]" />
           </div>
           <div aria-live="polite">
-            {pointsError ? <p role="alert" style={{ color: C.error }}>{pointsError}</p> : null}
-            {pointsMessage ? <p style={{ color: C.success }}>{pointsMessage}</p> : null}
+            {pointsError ? <p role="alert" className="text-[#FF4444]">{pointsError}</p> : null}
+            {pointsMessage ? <p className="text-[#4FD080]">{pointsMessage}</p> : null}
           </div>
-          <button type="submit" disabled={pointsLoading} style={{ padding: 12, background: pointsLoading ? C.grisMid : C.bordeaux, color: C.blanc, border: "none", cursor: pointsLoading ? "wait" : "pointer" }}>{pointsLoading ? "Mise à jour…" : "Appliquer les points"}</button>
+          <button type="submit" disabled={pointsLoading} className={`border-none p-3 text-[#FFFFFF] ${pointsLoading ? "cursor-wait bg-[#1A1A1A]" : "cursor-pointer bg-[#80004E]"}`}>{pointsLoading ? "Mise à jour…" : "Appliquer les points"}</button>
         </div>
       </form>
 
-      <form onSubmit={submitVouchers} style={{ background: C.grisDark, border: `1px solid ${C.border}`, padding: 24 }}>
-        <h2 style={{ color: C.rose, fontSize: 12, textTransform: "uppercase", letterSpacing: ".2em" }}>Ajuster les bons</h2>
-        <p style={{ color: C.gris, fontSize: 13 }}>Un bon vaut {VALEUR_BON}€. Les ajouts et retraits sont protégés contre les écritures concurrentes.</p>
-        <div style={{ display: "grid", gap: 14 }}>
+      <form onSubmit={submitVouchers} className="border border-[#222222] bg-[#111111] p-6">
+        <h2 className="text-[12px] uppercase tracking-[.2em] text-[#FF66C4]">Ajuster les bons</h2>
+        <p className="text-[13px] text-[#BFBFBF]">Un bon vaut {VALEUR_BON}€. Les ajouts et retraits sont protégés contre les écritures concurrentes.</p>
+        <div className="grid gap-[14px]">
           <ClientSearchSelect
             id="voucher-client"
             label="Client"
@@ -173,21 +173,21 @@ export const Points = () => {
             }}
             resultMeta={(client) => `${client.bonus} bon(s)`}
           />
-          {selectedVoucherClient ? <p style={{ color: C.gris, fontSize: 12 }}>Valeur disponible : {selectedVoucherClient.bonus * VALEUR_BON}€</p> : null}
+          {selectedVoucherClient ? <p className="text-[12px] text-[#BFBFBF]">Valeur disponible : {selectedVoucherClient.bonus * VALEUR_BON}€</p> : null}
           <OperationButtons name="Opération sur les bons" value={voucherForm.operation} onChange={(operation) => setVoucherForm((current) => ({ ...current, operation }))} />
           <div>
             <label htmlFor="voucher-amount">Nombre de bons</label>
-            <input id="voucher-amount" required type="number" min="1" step="1" value={voucherForm.montant} onChange={(event) => setVoucherForm((current) => ({ ...current, montant: event.target.value }))} style={{ width: "100%", marginTop: 6, padding: 11, background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, boxSizing: "border-box" }} />
+            <input id="voucher-amount" required type="number" min="1" step="1" value={voucherForm.montant} onChange={(event) => setVoucherForm((current) => ({ ...current, montant: event.target.value }))} className="mt-1.5 box-border w-full border border-[#222222] bg-[#1A1A1A] p-[11px] text-[#FFFFFF]" />
           </div>
           <div>
             <label htmlFor="voucher-reason">Raison (optionnel)</label>
-            <input id="voucher-reason" maxLength={300} value={voucherForm.raison} onChange={(event) => setVoucherForm((current) => ({ ...current, raison: event.target.value }))} style={{ width: "100%", marginTop: 6, padding: 11, background: C.grisMid, color: C.blanc, border: `1px solid ${C.border}`, boxSizing: "border-box" }} />
+            <input id="voucher-reason" maxLength={300} value={voucherForm.raison} onChange={(event) => setVoucherForm((current) => ({ ...current, raison: event.target.value }))} className="mt-1.5 box-border w-full border border-[#222222] bg-[#1A1A1A] p-[11px] text-[#FFFFFF]" />
           </div>
           <div aria-live="polite">
-            {voucherError ? <p role="alert" style={{ color: C.error }}>{voucherError}</p> : null}
-            {voucherMessage ? <p style={{ color: C.success }}>{voucherMessage}</p> : null}
+            {voucherError ? <p role="alert" className="text-[#FF4444]">{voucherError}</p> : null}
+            {voucherMessage ? <p className="text-[#4FD080]">{voucherMessage}</p> : null}
           </div>
-          <button type="submit" disabled={voucherLoading} style={{ padding: 12, background: voucherLoading ? C.grisMid : C.bordeaux, color: C.blanc, border: "none", cursor: voucherLoading ? "wait" : "pointer" }}>{voucherLoading ? "Mise à jour…" : "Appliquer les bons"}</button>
+          <button type="submit" disabled={voucherLoading} className={`border-none p-3 text-[#FFFFFF] ${voucherLoading ? "cursor-wait bg-[#1A1A1A]" : "cursor-pointer bg-[#80004E]"}`}>{voucherLoading ? "Mise à jour…" : "Appliquer les bons"}</button>
         </div>
       </form>
     </motion.div>
