@@ -98,7 +98,11 @@ async function searchGoogleBooks(title: string): Promise<CoverResult | null> {
 }
 
 // Hachette, Interforum et Media Diffusion ne fournissent pas d'API publique; la recherche Myria est interdite par robots.txt.
-export async function findMangaCover(title: string): Promise<CoverResult | null> {
+export async function findMangaCover(rawTitle: string): Promise<CoverResult | null> {
+  // Les titres importés peuvent contenir des tiretés à la place des espaces.
+  const title = normalizeTitle(rawTitle);
+  if (!title) return null;
+
   try {
     return await searchOpenLibrary(title) ?? await searchGoogleBooks(title);
   } catch {
