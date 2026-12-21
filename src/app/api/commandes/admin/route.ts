@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { isOrderChannel, isOrderStatus, type OrderChannel } from "@/types/api";
 import { toPositiveInteger } from "@/lib/loyalty";
+import { parseVariantProductId } from "@/lib/boutiqueCatalog";
 import {
   creditRecoveredOrder,
   InsufficientPointsError,
@@ -95,6 +96,32 @@ export async function PATCH(req: NextRequest) {
         direction = "reverse";
       }
 
+      // La validation (passage à « confirmee ») d'une commande en ligne retire du stock
+      // la quantité commandée. Transactionnel : un stock insuffisant annule toute la validation.
+      if (statut === "confirmee" && canal === "en_ligne") {
+        const lignes = (commande as Prisma.CommandeEnLigneGetPayload<{ include: { lignes: true } }>).lignes;
+        for (const ligne of lignes) {
+          if (!ligne.productId) continue;
+          const variant = parseVariantProductId(ligne.productId);
+          if (!variant) continue;
+          const stock = variant.kind === "manga"
+            ? await tx.manga.findUnique({
+                where: { publisher_title_tome: { publisher: variant.publisher, title: variant.title, tome: variant.tome } },
+                select: { stockId: true },
+              })
+            : await tx.coque.findUnique({
+                where: { brand_model: { brand: variant.brand, model: variant.model } },
+                select: { stockId: true },
+              });
+          if (!stock) continue;
+          const { count } = await tx.stock.updateMany({
+            where: { id: stock.stockId, quantity: { gte: ligne.quantite } },
+            data: { quantity: { decrement: ligne.quantite } },
+          });
+          if (count === 0) throw new Error("stock_insuffisant");
+        }
+      }
+
       const updated = canal === "en_ligne"
         ? await tx.commandeEnLigne.findUniqueOrThrow({ where: { id }, include: { lignes: true } })
         : await tx.commandeSurPlace.findUniqueOrThrow({ where: { id } });
@@ -125,6 +152,9 @@ export async function PATCH(req: NextRequest) {
   } catch (error) {
     if (error instanceof InsufficientPointsError || error instanceof LoyaltyConflictError) {
       return NextResponse.json({ error: error.message }, { status: 409 });
+    }
+    if (error instanceof Error && error.message === "stock_insuffisant") {
+      return NextResponse.json({ error: "Stock insuffisant pour valider cette commande." }, { status: 409 });
     }
 
     console.error("Update admin commande error:", error);

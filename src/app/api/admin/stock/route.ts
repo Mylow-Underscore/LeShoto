@@ -62,6 +62,7 @@ export async function GET(request: NextRequest) {
   const category = params.get("category");
   const type = category === "coque" || category === "coques" ? "coque" : category === "manga" || category === "mangas" ? "manga" : null;
   const query = normalizeTitle((params.get("q") ?? "").trim().slice(0, 120));
+  const lowOnly = params.get("low") === "1";
   const offset = parsePositiveInteger(params.get("offset"), 0) ?? 0;
   const limit = Math.min(MAX_PAGE_SIZE, parsePositiveInteger(params.get("limit"), 60) ?? 60);
 
@@ -75,7 +76,7 @@ export async function GET(request: NextRequest) {
       orderBy: [{ brand: "asc" }, { model: "asc" }],
     });
 
-    const items: StockItemDTO[] = [
+    let items: StockItemDTO[] = [
       ...mangas.map((manga) => dto(
         "manga",
         manga.stockId,
@@ -93,6 +94,12 @@ export async function GET(request: NextRequest) {
         coque.stock,
       )),
     ].filter((item) => !query || normalizeTitle(`${item.name} ${item.details} ${item.productId}`).includes(query));
+
+    if (lowOnly) {
+      items = items
+        .filter((item) => item.available <= 1)
+        .sort((a, b) => a.available - b.available || a.name.localeCompare(b.name, "fr"));
+    }
 
     return NextResponse.json(
       { items: items.slice(offset, offset + limit), total: items.length, offset, limit },

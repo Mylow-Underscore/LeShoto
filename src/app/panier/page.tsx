@@ -42,6 +42,8 @@ export default function PanierPage() {
   const [loading, setLoading] = useState(true);
   const [removing, setRemoving] = useState<string | null>(null);
   const [noteGlobale, setNoteGlobale] = useState("");
+  const [livraison, setLivraison] = useState(false);
+  const [adresseLivraison, setAdresseLivraison] = useState("");
   const [ordering, setOrdering] = useState(false);
   const [ordered, setOrdered] = useState<{ id: number; total: string } | null>(null);
   const [error, setError] = useState("");
@@ -122,7 +124,7 @@ export default function PanierPage() {
       const response = await fetch("/api/commandes/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ noteGlobale }),
+        body: JSON.stringify({ noteGlobale, adresseLivraison: livraison ? adresseLivraison.trim() : "" }),
       });
       if (response.status === 401) {
         router.replace("/login");
@@ -150,6 +152,8 @@ export default function PanierPage() {
       }
       setOrdered({ id: commandeId, total });
       setItems([]);
+      setLivraison(false);
+      setAdresseLivraison("");
     } catch {
       setError("La connexion a été interrompue. Ton panier affiché est conservé ; tu peux réessayer sans créer de doublon.");
     } finally {
@@ -298,6 +302,65 @@ export default function PanierPage() {
                       <span style={{ color: C.rose, fontWeight: 900, fontSize: 22 }}>{formatPrice(totalCents)}</span>
                     </div>
 
+                    <div style={{ marginTop: 20, paddingTop: 18, borderTop: `1px solid ${C.border}` }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                        <p style={{ color: C.blanc, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", margin: 0 }}>Livraison à domicile</p>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={livraison}
+                          aria-label="Activer la livraison à domicile"
+                          disabled={ordering}
+                          onClick={() => setLivraison((value) => !value)}
+                          style={{
+                            width: 46, height: 26, borderRadius: 13, flexShrink: 0, position: "relative", padding: 2,
+                            border: `1px solid ${livraison ? C.rose : C.border}`,
+                            background: livraison ? C.rose : C.grisMid,
+                            cursor: ordering ? "wait" : "pointer",
+                            transition: "background 0.2s, border-color 0.2s",
+                          }}
+                        >
+                          <motion.span
+                            style={{ display: "block", width: 20, height: 20, borderRadius: "50%", background: C.blanc }}
+                            animate={{ x: livraison ? 20 : 0 }}
+                            transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                          />
+                        </button>
+                      </div>
+
+                      <AnimatePresence initial={false}>
+                        {livraison && (
+                          <motion.div
+                            key="adresse-livraison"
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.3, ease: "easeOut" }}
+                            style={{ overflow: "hidden" }}
+                          >
+                            <div style={{ paddingTop: 14 }}>
+                              <label htmlFor="adresse-livraison" style={{ fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", color: C.gris, display: "block", marginBottom: 8 }}>Adresse de livraison</label>
+                              <textarea
+                                id="adresse-livraison"
+                                value={adresseLivraison}
+                                onChange={(event) => setAdresseLivraison(event.target.value)}
+                                placeholder="Rue, code postal, ville…"
+                                rows={3}
+                                maxLength={500}
+                                disabled={ordering}
+                                style={{ width: "100%", background: C.grisDark, border: `1px solid ${C.border}`, color: C.blanc, padding: "12px 14px", fontSize: 13, fontFamily: "inherit", outline: "none", resize: "vertical", boxSizing: "border-box" }}
+                                onFocus={(event) => { event.currentTarget.style.borderColor = C.rose; }}
+                                onBlur={(event) => { event.currentTarget.style.borderColor = C.border; }}
+                              />
+                              <p style={{ color: C.gris, fontSize: 11, lineHeight: 1.5, margin: "8px 0 0" }}>
+                                Les frais de livraison sont à la charge de l&apos;acheteur. Les modalités seront à convenir par mail, en réponse à ta confirmation.
+                              </p>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+
                     <motion.button
                       type="submit"
                       disabled={busy || items.length === 0}
@@ -307,7 +370,7 @@ export default function PanierPage() {
                       {ordering ? <motion.span animate={{ opacity: [1, 0.4, 1] }} transition={{ repeat: Infinity, duration: 1 }}>Traitement…</motion.span> : "Passer la commande →"}
                     </motion.button>
 
-                    <p style={{ color: C.gris, fontSize: 11, textAlign: "center", margin: "12px 0 0", lineHeight: 1.5 }}>Tu recevras un email avec le lien de paiement. Retrait en boutique uniquement.</p>
+                    <p style={{ color: C.gris, fontSize: 11, textAlign: "center", margin: "12px 0 0", lineHeight: 1.5 }}>Tu recevras un email avec le lien de paiement. Retrait en boutique, ou livraison en option.</p>
                     <Link href="/boutique" style={{ display: "block", textAlign: "center", border: `1px solid ${C.border}`, color: C.gris, textDecoration: "none", padding: 10, marginTop: 16, fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>+ Boutique</Link>
                   </div>
                 </div>

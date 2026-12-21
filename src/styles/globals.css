@@ -24,3 +24,23 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Barre de scroll stylisée pour les zones défilantes (modale des tomes, etc.) */
+.shoto-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a40 #0a0a0f;
+}
+.shoto-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.shoto-scroll::-webkit-scrollbar-track {
+  background: #0a0a0f;
+}
+.shoto-scroll::-webkit-scrollbar-thumb {
+  background: #2a2a40;
+  border-radius: 9999px;
+}
+.shoto-scroll::-webkit-scrollbar-thumb:hover {
+  background: #ff66c4;
+}

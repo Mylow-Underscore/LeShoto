@@ -99,10 +99,10 @@ export async function sendCommandeConfirmation({
 }
 
 export async function sendCommandeNotifAdmin({
-  clientNom, clientCode, clientEmail, clientTel, lignes, total, noteGlobale, commandeId,
+  clientNom, clientCode, clientEmail, clientTel, lignes, total, noteGlobale, commandeId, adresseLivraison,
 }: {
   clientNom: string; clientCode: string; clientEmail?: string; clientTel?: string;
-  lignes: Ligne[]; total: string; noteGlobale?: string; commandeId: number;
+  lignes: Ligne[]; total: string; noteGlobale?: string; commandeId: number; adresseLivraison?: string;
 }) {
   const html = `
 <!DOCTYPE html><html lang="fr"><body style="margin:0;padding:0;background:#000;font-family:'Helvetica Neue',Arial,sans-serif;">
@@ -117,6 +117,7 @@ export async function sendCommandeNotifAdmin({
   </table>
   <p style="color:#FF66C4;font-size:18px;font-weight:900;text-align:right;margin:0 0 16px;">Total : ${total}</p>
   ${noteGlobale ? `<p style="color:#BFBFBF;font-size:13px;font-style:italic;margin:0 0 16px;">Note : ${escapeHtml(noteGlobale)}</p>` : ""}
+  ${adresseLivraison ? `<div style="background:#80004E18;border:1px solid #80004E40;padding:12px 16px;margin:0 0 16px;"><p style="color:#FF66C4;font-size:11px;text-transform:uppercase;letter-spacing:0.2em;margin:0 0 6px;">🚚 Livraison demandée</p><p style="color:#fff;font-size:13px;line-height:1.5;margin:0;white-space:pre-line;">${escapeHtml(adresseLivraison)}</p><p style="color:#BFBFBF;font-size:11px;margin:8px 0 0;">Frais de livraison à la charge du client — modalités à convenir par mail.</p></div>` : ""}
   <div style="text-align:center;">
     <a href="${process.env.NEXT_PUBLIC_URL ?? "http://localhost:3103"}/admin" style="display:inline-block;background:#80004E;color:#fff;text-decoration:none;padding:10px 24px;font-size:11px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;">Gérer dans l'admin →</a>
   </div>

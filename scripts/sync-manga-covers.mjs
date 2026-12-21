@@ -6,6 +6,7 @@ import { findMangaCover } from "../src/lib/coverSearch.ts";
 import { buildMangaCoverKey, uploadMangaCover } from "../src/lib/mangaCover.ts";
 
 const LIMIT = Number(process.env.COVER_SYNC_LIMIT) || 10;
+const DELAY_MS = Number(process.env.COVER_SYNC_DELAY_MS) || 150;
 const STATUSES = (process.env.COVER_SYNC_STATUSES ?? "pending")
   .split(",")
   .map((status) => status.trim())
@@ -81,7 +82,7 @@ for (const manga of await prisma.manga.findMany({
     console.error(`[ERROR] ${manga.title} · tome ${manga.tome}: ${sanitizeError(error)}`);
   }
 
-  await new Promise((resolve) => setTimeout(resolve, 150));
+  await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
 }
 
 await prisma.$disconnect();

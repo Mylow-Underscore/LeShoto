@@ -13,6 +13,8 @@ export type BoutiqueCatalogItem = {
   id: string;
   category: BoutiqueCategory;
   name: string;
+  /** Titre de la série sans le tome ; utilisé par la carte boutique des mangas. */
+  seriesTitle?: string;
   description: string;
   priceCents: number;
   image: string;

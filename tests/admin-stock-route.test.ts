@@ -6,6 +6,8 @@ const mocks = vi.hoisted(() => ({
   stockCreate: vi.fn(),
   mangaCreate: vi.fn(),
   stockDeleteMany: vi.fn(),
+  mangaFindMany: vi.fn(),
+  coqueFindMany: vi.fn(),
 }));
 
 vi.mock("@/lib/session", () => ({
@@ -19,10 +21,12 @@ vi.mock("@/lib/prisma", () => ({
       manga: { create: mocks.mangaCreate },
     }),
     stock: { deleteMany: mocks.stockDeleteMany },
+    manga: { findMany: mocks.mangaFindMany },
+    coque: { findMany: mocks.coqueFindMany },
   },
 }));
 
-import { POST, DELETE } from "@/app/api/admin/stock/route";
+import { POST, DELETE, GET } from "@/app/api/admin/stock/route";
 
 function jsonRequest(body: unknown) {
   return new NextRequest("http://localhost/api/admin/stock", {
@@ -36,6 +40,8 @@ describe("/api/admin/stock", () => {
     mocks.stockCreate.mockReset();
     mocks.mangaCreate.mockReset();
     mocks.stockDeleteMany.mockReset();
+    mocks.mangaFindMany.mockReset();
+    mocks.coqueFindMany.mockReset();
     mocks.session.isAdmin = true;
   });
 
@@ -87,5 +93,21 @@ describe("/api/admin/stock", () => {
     const response = await DELETE(request);
     expect(response.status).toBe(200);
     expect(mocks.stockDeleteMany).toHaveBeenCalledWith({ where: { id: 12 } });
+  });
+
+  it("liste le stock bas (≤ 1) du plus urgent (0) au moins urgent (1)", async () => {
+    mocks.mangaFindMany.mockResolvedValue([
+      { stockId: 1, title: "Dispo", tome: 1, publisher: "hachette", stock: { quantity: 5, reserved: 0, priceCents: 790 } },
+      { stockId: 2, title: "Epuise", tome: 1, publisher: "hachette", stock: { quantity: 0, reserved: 0, priceCents: 790 } },
+      { stockId: 3, title: "Faible", tome: 1, publisher: "hachette", stock: { quantity: 1, reserved: 0, priceCents: 790 } },
+    ]);
+
+    const response = await GET(new NextRequest("http://localhost/api/admin/stock?low=1&category=manga"));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.total).toBe(2);
+    expect(data.items.map((item: { available: number }) => item.available)).toEqual([0, 1]);
+    expect(data.items[0].name).toBe("Epuise · Tome 1");
   });
 });

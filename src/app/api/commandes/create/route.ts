@@ -36,6 +36,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Adresse de livraison optionnelle (renseignée si le client veut se faire livrer).
+    const adresseLivraison = typeof body.adresseLivraison === "string"
+      ? body.adresseLivraison.trim().slice(0, 500)
+      : "";
+
     const client = await prisma.fiche_Client.findUnique({
       where: { id: session.clientId },
     });
@@ -104,6 +109,7 @@ export async function POST(req: NextRequest) {
                 prix: product.priceCents,
                 personnalise: Boolean(product.customizable),
                 noteClient: item.noteClient,
+                productId: item.productId ?? null,
               })),
             },
           },
@@ -153,6 +159,7 @@ export async function POST(req: NextRequest) {
           total: totalStr,
           noteGlobale: noteGlobale ?? undefined,
           commandeId: commande.id,
+          adresseLivraison: adresseLivraison || undefined,
         }));
 
         const results = await Promise.allSettled(deliveries);

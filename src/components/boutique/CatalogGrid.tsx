@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import { motion } from "motion/react";
 import { Check, Plus, Search } from "lucide-react";
 import { formatPrice } from "@/lib/catalog";
-import { shotoImageLoader } from "@/lib/imageLoader";
+import { CatalogImage } from "@/components/boutique/CatalogImage";
 import type { BoutiqueCatalogItem, BoutiqueCategory } from "@/types/boutique";
 
 const CATEGORIES: readonly BoutiqueCategory[] = ["Mangas", "Coques", "Goodies", "Figurines"];
@@ -14,6 +14,7 @@ type CatalogGridProps = {
   adding: string | null;
   added: string | null;
   onAdd: (item: BoutiqueCatalogItem) => void;
+  onOpenVolumes: (item: BoutiqueCatalogItem) => void;
 };
 
 type CatalogResponse = {
@@ -22,33 +23,7 @@ type CatalogResponse = {
   error?: string;
 };
 
-function CatalogImage({ item }: { item: BoutiqueCatalogItem }) {
-  if (item.image.startsWith("/boutique/")) {
-    return (
-      <Image
-        loader={shotoImageLoader}
-        src={item.image}
-        alt={item.imageAlt}
-        fill
-        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-        className="object-cover"
-      />
-    );
-  }
-
-  return (
-    <Image
-      src={item.image}
-      alt={item.imageAlt}
-      fill
-      unoptimized
-      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-      className="object-cover"
-    />
-  );
-}
-
-export function CatalogGrid({ adding, added, onAdd }: CatalogGridProps) {
+export function CatalogGrid({ adding, added, onAdd, onOpenVolumes }: CatalogGridProps) {
   const [category, setCategory] = useState<BoutiqueCategory>("Mangas");
   const [searchInput, setSearchInput] = useState("");
   const [query, setQuery] = useState("");
@@ -167,34 +142,61 @@ export function CatalogGrid({ adding, added, onAdd }: CatalogGridProps) {
         <p className="border border-[#2A2A40] bg-[#12121A] p-8 text-center text-[#8B88A8]">Aucun article ne correspond à cette recherche.</p>
       ) : (
         <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-3 xl:grid-cols-5">
-          {items.map((item) => (
-            <li key={item.id}>
-              <article className="flex h-full flex-col border border-[#2A2A40] bg-[#12121A]">
-                <div className="relative aspect-[3/4] overflow-hidden bg-[#1A1A26]">
-                  <CatalogImage item={item} />
-                </div>
-                <div className="flex flex-1 flex-col gap-2 p-3.5">
-                  <header>
-                    <p className="m-0 mb-1.5 text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#FF66C4]">{item.category}</p>
-                    <h3 className="m-0 text-[14px] leading-[1.25] text-[#F5F0FF]">{item.name}</h3>
-                  </header>
-                  <p className="m-0 text-[11px] leading-[1.5] text-[#8B88A8]">{item.description}</p>
-                  <footer className="mt-auto flex items-center justify-between gap-2 pt-2">
-                    <strong className="text-[15px] text-[#F0C040]">{item.priceCents > 0 ? formatPrice(item.priceCents) : "Prix à définir"}</strong>
-                    <button
-                      type="button"
-                      aria-label={added === item.id ? `${item.name} ajouté au panier` : `Ajouter ${item.name} au panier`}
-                      disabled={adding === item.id || !item.available}
-                      onClick={() => onAdd(item)}
-                      className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border text-[#F5F0FF] ${added === item.id ? "border-[#4FD080] bg-[#173522]" : "border-[#2A2A40] bg-[#1A1A26]"} ${adding === item.id ? "cursor-wait" : ""} disabled:cursor-not-allowed disabled:opacity-40`}
-                    >
-                      {added === item.id ? <Check size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
-                    </button>
-                  </footer>
-                </div>
-              </article>
-            </li>
-          ))}
+          {items.map((item, index) => {
+            const isManga = item.category === "Mangas";
+            return (
+              <motion.li
+                key={item.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, ease: "easeOut", delay: Math.min(index * 0.03, 0.3) }}
+              >
+                <article
+                  onClick={isManga ? () => onOpenVolumes(item) : item.available ? () => onAdd(item) : undefined}
+                  className={`flex h-full flex-col border border-[#2A2A40] bg-[#12121A] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-[#FF66C4]/70 hover:shadow-[0_16px_38px_-18px_#FF66C4] ${isManga || item.available ? "cursor-pointer" : ""}`}
+                >
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#1A1A26]">
+                    <CatalogImage item={item} />
+                  </div>
+                  {isManga ? (
+                    <div className="flex flex-1 flex-col gap-2 p-3.5">
+                      <h3 className="m-0 text-[14px] leading-[1.25] text-[#F5F0FF]">{item.seriesTitle ?? item.name}</h3>
+                      <footer className="mt-auto flex items-center justify-between gap-2 pt-2">
+                        <strong className="text-[15px] text-[#F0C040]">{item.priceCents > 0 ? formatPrice(item.priceCents) : "Prix à définir"}</strong>
+                        <button
+                          type="button"
+                          onClick={(event) => { event.stopPropagation(); onOpenVolumes(item); }}
+                          className="min-h-[40px] cursor-pointer border border-[#FF66C4] bg-transparent px-3 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#FF66C4] transition-colors duration-200 hover:bg-[#FF66C4] hover:text-[#0A0A0F]"
+                        >
+                          Voir les tomes
+                        </button>
+                      </footer>
+                    </div>
+                  ) : (
+                    <div className="flex flex-1 flex-col gap-2 p-3.5">
+                      <header>
+                        <p className="m-0 mb-1.5 text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#FF66C4]">{item.category}</p>
+                        <h3 className="m-0 text-[14px] leading-[1.25] text-[#F5F0FF]">{item.name}</h3>
+                      </header>
+                      <p className="m-0 text-[11px] leading-[1.5] text-[#8B88A8]">{item.description}</p>
+                      <footer className="mt-auto flex items-center justify-between gap-2 pt-2">
+                        <strong className="text-[15px] text-[#F0C040]">{item.priceCents > 0 ? formatPrice(item.priceCents) : "Prix à définir"}</strong>
+                        <button
+                          type="button"
+                          aria-label={added === item.id ? `${item.name} ajouté au panier` : `Ajouter ${item.name} au panier`}
+                          disabled={adding === item.id || !item.available}
+                          onClick={(event) => { event.stopPropagation(); onAdd(item); }}
+                          className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border text-[#F5F0FF] transition-colors duration-200 ${added === item.id ? "border-[#4FD080] bg-[#173522]" : "border-[#2A2A40] bg-[#1A1A26] hover:border-[#FF66C4] hover:text-[#FF66C4]"} ${adding === item.id ? "cursor-wait" : ""} disabled:cursor-not-allowed disabled:opacity-40`}
+                        >
+                          {added === item.id ? <Check size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
+                        </button>
+                      </footer>
+                    </div>
+                  )}
+                </article>
+              </motion.li>
+            );
+          })}
         </ul>
       )}
 

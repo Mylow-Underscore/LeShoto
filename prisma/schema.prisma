@@ -108,6 +108,7 @@ model CommandeLigne {
   prix         Int
   personnalise Boolean @default(false)
   noteClient   String? @map("note_client")
+  productId    String? @map("product_id")
 
   commande CommandeEnLigne @relation(fields: [commandeId], references: [id], onDelete: Cascade)
 

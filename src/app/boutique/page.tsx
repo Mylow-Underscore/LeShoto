@@ -7,6 +7,7 @@ import { ShoppingBag } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/footer";
 import { CatalogGrid } from "@/components/boutique/CatalogGrid";
+import { MangaVolumesModal } from "@/components/boutique/MangaVolumesModal";
 import { COLORS } from "@/constants";
 import { HalftonePattern } from "@/components/ui/elements/HalftonePattern";
 import type { BoutiqueCatalogItem } from "@/types/boutique";
@@ -16,6 +17,7 @@ export default function BoutiquePage() {
   const [adding, setAdding] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [volumeModalItem, setVolumeModalItem] = useState<BoutiqueCatalogItem | null>(null);
 
   async function addToCart(item: BoutiqueCatalogItem) {
     setAdding(item.id);
@@ -42,6 +44,26 @@ export default function BoutiquePage() {
     } finally {
       setAdding(null);
     }
+  }
+
+  // Ajoute plusieurs tomes d'une même série ; résout l'erreur à afficher ou null si tout est passé.
+  async function addVolumes(items: BoutiqueCatalogItem[]): Promise<string | null> {
+    setNotice("");
+    for (const item of items) {
+      try {
+        const response = await fetch("/api/panier", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ productId: item.id, quantite: 1 }),
+        });
+        const data = await response.json();
+        if (!response.ok) return data.error ?? "Impossible d'ajouter ces tomes au panier.";
+        if (typeof data.count === "number") setCartCount(data.count);
+      } catch {
+        return "Une erreur est survenue. Réessaie dans un instant.";
+      }
+    }
+    return null;
   }
 
   return (
@@ -73,6 +95,7 @@ export default function BoutiquePage() {
               adding={adding}
               added={added}
               onAdd={addToCart}
+              onOpenVolumes={(item) => setVolumeModalItem(item)}
             />
             <div aria-live="polite" aria-atomic="true">
               <AnimatePresence>{notice && <motion.p role="alert" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ color: "#FF7A7A", margin: "22px 0 0", fontSize: 13 }}>{notice} <Link href="/login" style={{ color: COLORS.white }}>Se connecter</Link></motion.p>}</AnimatePresence>
@@ -81,6 +104,16 @@ export default function BoutiquePage() {
         </section>
       </main>
       <Footer />
+      <AnimatePresence>
+        {volumeModalItem ? (
+          <MangaVolumesModal
+            key="manga-volumes"
+            item={volumeModalItem}
+            onClose={() => setVolumeModalItem(null)}
+            onAdd={addVolumes}
+          />
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

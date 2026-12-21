@@ -61,6 +61,7 @@ export function mangaCatalogItem(manga: MangaCatalogRecord): BoutiqueCatalogItem
     id: `manga:${manga.publisher}:${manga.title}:${manga.tome}`,
     category: "Mangas",
     name: `${manga.title} · Tome ${manga.tome}`,
+    seriesTitle: manga.title,
     description: `${manga.publisher} · ${available > 0 ? `${available} exemplaire${available > 1 ? "s" : ""} disponible${available > 1 ? "s" : ""}` : "Rupture de stock"}`,
     priceCents: manga.stock.priceCents,
     image: coverUrl || MANGA_FALLBACK_IMAGE,
@@ -161,6 +162,19 @@ export async function getBoutiqueCatalog({
     .map(staticCatalogItem)
     .filter((item) => matchesCatalogQuery(item, query));
   return { items: items.slice(start, start + pageSize), total: items.length };
+}
+
+/** Tous les tomes d'une série manga (même éditeur + titre), triés par tome. */
+export async function getMangaVolumes(productId: string): Promise<BoutiqueCatalogItem[]> {
+  const variant = parseVariantProductId(productId);
+  if (!variant || variant.kind !== "manga") return [];
+
+  const mangas = await prisma.manga.findMany({
+    where: { publisher: variant.publisher, title: variant.title },
+    include: { stock: true },
+    orderBy: { tome: "asc" },
+  });
+  return mangas.map(mangaCatalogItem);
 }
 
 export async function resolveBoutiqueProduct(productId: unknown): Promise<BoutiqueCatalogItem | null> {

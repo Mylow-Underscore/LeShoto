@@ -45,6 +45,119 @@ function parsePriceToCents(value: string): number | null {
   return Number.isSafeInteger(cents) && cents >= 0 && cents <= 100_000_000 ? cents : null;
 }
 
+function LowStockSection() {
+  const [category, setCategory] = useState<"tous" | StockType>("tous");
+  const [items, setItems] = useState<StockItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState("");
+  const requestId = useRef(0);
+
+  const load = useCallback(async (nextCategory: "tous" | StockType, offset: number) => {
+    const currentRequest = ++requestId.current;
+    if (offset === 0) setLoading(true);
+    else setLoadingMore(true);
+    setError("");
+    try {
+      const params = new URLSearchParams({ category: nextCategory, low: "1", offset: String(offset), limit: String(PAGE_SIZE) });
+      const response = await fetch(`/api/admin/stock?${params}`);
+      const data = await response.json() as StockResponse;
+      if (!response.ok) throw new Error(data.error ?? "Impossible de charger le stock bas.");
+      if (currentRequest !== requestId.current) return;
+      const nextItems = data.items ?? [];
+      setItems((currentItems) => offset === 0 ? nextItems : [...currentItems, ...nextItems]);
+      setTotal(data.total ?? nextItems.length);
+    } catch (reason) {
+      if (currentRequest !== requestId.current) return;
+      setError(reason instanceof Error ? reason.message : "Impossible de charger le stock bas.");
+      if (offset === 0) setItems([]);
+    } finally {
+      if (currentRequest === requestId.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => void load(category, 0), 0);
+    return () => window.clearTimeout(timeout);
+  }, [category, load]);
+
+  return (
+    <section aria-labelledby="low-stock-title" className="mt-10">
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <h2 id="low-stock-title" className="m-0 text-[13px] uppercase tracking-[.2em] text-[#FF4444]">
+          ⚠ Stock bas — à réapprovisionner{!loading && !error ? ` (${total})` : ""}
+        </h2>
+        <div role="group" aria-label="Filtrer le stock bas par catégorie" className="flex gap-2">
+          {(["tous", "manga", "coque"] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={category === item}
+              onClick={() => setCategory(item)}
+              className={`min-h-[44px] cursor-pointer border px-3 text-[11px] font-bold uppercase ${category === item ? "border-[#FF66C4] text-[#FF66C4]" : "border-[#222222] text-[#BFBFBF]"}`}
+            >
+              {item === "tous" ? "Tous" : item === "manga" ? "Mangas" : "Coques"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div aria-live="polite" className="mb-4 min-h-[20px] text-[12px] text-[#BFBFBF]">
+        {loading ? "Chargement…" : error ? null : total === 0 ? "Aucun article en stock bas." : `${items.length} affiché${items.length > 1 ? "s" : ""} sur ${total}`}
+      </div>
+
+      {error ? (
+        <div role="alert" className="mb-4 border border-[#FF4444] bg-[#2A1015] p-4 text-[#FFB4B4]">
+          {error}{" "}
+          <button type="button" onClick={() => void load(category, 0)} className="cursor-pointer border-none bg-transparent p-0 font-bold text-[#FFFFFF] underline">Réessayer</button>
+        </div>
+      ) : null}
+
+      {!loading && !error && items.length === 0 ? (
+        <p className="border border-[#222222] bg-[#111111] p-6 text-[#BFBFBF]">Aucun article en stock bas pour ce filtre.</p>
+      ) : null}
+
+      {items.length > 0 ? (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {items.map((item) => {
+            const rupture = item.available === 0;
+            return (
+              <article
+                key={item.id}
+                className={`flex items-start justify-between gap-3 border p-4 ${rupture ? "border-[#FF4444] bg-[#2A1015]" : "border-[#F0C040] bg-[#241F0E]"}`}
+              >
+                <div className="min-w-0">
+                  <p className="m-0 mb-1 text-[10px] font-extrabold uppercase tracking-[.15em]" style={{ color: rupture ? "#FF6B6B" : "#F0C040" }}>
+                    {item.type === "manga" ? "Manga" : "Coque"} · {rupture ? "Rupture" : "Stock très faible"}
+                  </p>
+                  <h3 className="m-0 mb-1 text-[15px] text-[#FFFFFF]">{item.name}</h3>
+                  <p className="m-0 text-[12px] text-[#BFBFBF]">{item.details}</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <strong className="text-[22px] font-black leading-none" style={{ color: rupture ? "#FF6B6B" : "#F0C040" }}>{item.available}</strong>
+                  <p className="m-0 mt-1 text-[10px] uppercase tracking-[.15em] text-[#BFBFBF]">dispo</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {!loading && items.length < total ? (
+        <div className="mt-5 text-center">
+          <button type="button" disabled={loadingMore} onClick={() => void load(category, items.length)} className="min-h-[48px] cursor-pointer border border-[#FF66C4] bg-transparent px-6 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#FF66C4] disabled:cursor-wait disabled:opacity-60">
+            {loadingMore ? "Chargement…" : "Afficher plus"}
+          </button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export function Stock() {
   const [items, setItems] = useState<StockItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -372,6 +485,8 @@ export function Stock() {
           </div>
         ) : null}
       </section>
+
+      <LowStockSection />
 
       {itemToEdit ? (
         <dialog open aria-labelledby="edit-stock-title" className="w-[calc(100%_-_32px)] max-w-[440px] border border-[#222222] bg-[#111111] p-6 text-[#FFFFFF]" onClose={() => { if (!savingEdit) setItemToEdit(null); }}>

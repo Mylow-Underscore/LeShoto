@@ -25,8 +25,8 @@ const mocks = vi.hoisted(() => {
 
   const tx = {
     commandeEnLigne: {
-      findUnique: vi.fn(async () => ({ ...state.commande, lignes: [] })),
-      findUniqueOrThrow: vi.fn(async () => ({ ...state.commande, lignes: [] })),
+      findUnique: vi.fn(async () => ({ ...state.commande })),
+      findUniqueOrThrow: vi.fn(async () => ({ ...state.commande })),
       updateMany: vi.fn(async ({ where, data }: {
         where: { id: number; statut: string };
         data: { statut: string };
@@ -36,6 +36,9 @@ const mocks = vi.hoisted(() => {
         return { count: 1 };
       }),
     },
+    manga: { findUnique: vi.fn(async () => ({ stockId: 5 })) },
+    coque: { findUnique: vi.fn(async () => null) },
+    stock: { updateMany: vi.fn(async () => ({ count: 1 })) },
     fiche_Client: {
       findUnique: vi.fn(async () => ({ ...state.client })),
       updateMany: vi.fn(async ({ where, data }: {
@@ -95,6 +98,7 @@ describe("PATCH /api/commandes/admin", () => {
       id: 1,
       statut: "confirmee",
       total: 1990,
+      lignes: [],
     });
     Object.assign(mocks.state.client, {
       points_Fidelite: 100,
@@ -142,5 +146,22 @@ describe("PATCH /api/commandes/admin", () => {
     expect(mocks.state.commande.statut).toBe("recuperee");
     expect(mocks.state.client.points_Fidelite).toBe(10);
     expect(mocks.state.logs).toHaveLength(0);
+  });
+
+  it("retire du stock la quantité commandée quand la commande est validée (confirmee)", async () => {
+    mocks.state.commande.statut = "en_attente";
+    mocks.state.commande.lignes = [{ productId: "manga:hachette:berserk:1", quantite: 2 }];
+
+    const response = await PATCH(request("confirmee"));
+    expect(response.status).toBe(200);
+
+    expect(mocks.tx.manga.findUnique).toHaveBeenCalledWith({
+      where: { publisher_title_tome: { publisher: "hachette", title: "berserk", tome: 1 } },
+      select: { stockId: true },
+    });
+    expect(mocks.tx.stock.updateMany).toHaveBeenCalledWith({
+      where: { id: 5, quantity: { gte: 2 } },
+      data: { quantity: { decrement: 2 } },
+    });
   });
 });
