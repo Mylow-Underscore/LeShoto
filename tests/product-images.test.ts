@@ -1,22 +1,18 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PRODUCTS } from "@/lib/catalog";
 import { UNIVERS_PANELS_DATA } from "@/constants";
-import { shotoImageLoader } from "@/lib/imageLoader";
 
-function imageExists(src: string, width: number) {
-  const filename = shotoImageLoader({ src, width });
-  return existsSync(path.join(process.cwd(), "public", filename));
+// Les assets statiques sont servis depuis S3 (préfixe site/) ;
+// on vérifie que chaque produit/panneau référence bien un asset S3.
+function isS3SiteAsset(src: string): boolean {
+  return src.includes("/site/") && /\.(webp|jpe?g|png)$/.test(src);
 }
 
 describe("images des produits", () => {
-  it("associe chaque produit à une image optimisée et à un texte alternatif", () => {
+  it("associe chaque produit à une image S3 et à un texte alternatif", () => {
     for (const product of PRODUCTS) {
       expect(product.imageAlt.length).toBeGreaterThan(20);
-      for (const width of [480, 960, 1600]) {
-        expect(imageExists(product.image, width), `${product.id} ${width}`).toBe(true);
-      }
+      expect(isS3SiteAsset(product.image), product.id).toBe(true);
     }
   });
 });
@@ -30,7 +26,7 @@ describe("images des panneaux Univers", () => {
     ]);
 
     for (const panel of UNIVERS_PANELS_DATA) {
-      expect(imageExists(panel.image, 1600), panel.title).toBe(true);
+      expect(isS3SiteAsset(panel.image), panel.title).toBe(true);
     }
   });
 });

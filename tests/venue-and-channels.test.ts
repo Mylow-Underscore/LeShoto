@@ -1,5 +1,3 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { isOrderChannel } from "@/types/api";
 import { VENUE_LEAD_PHOTO, VENUE_PHOTOS } from "@/constants/venueGallery";
@@ -23,9 +21,9 @@ describe("galerie du Shoto", () => {
 
   it("possède les trois tailles WebP pour chaque photo", () => {
     for (const photo of [VENUE_LEAD_PHOTO, ...VENUE_PHOTOS]) {
+      expect(photo.src).toContain("/site/");
       for (const width of [480, 960, 1600]) {
-        const filename = shotoImageLoader({ src: photo.src, width });
-        expect(existsSync(path.join(process.cwd(), "public", filename))).toBe(true);
+        expect(shotoImageLoader({ src: photo.src, width }).endsWith(`-${width}.webp`)).toBe(true);
       }
     }
   });

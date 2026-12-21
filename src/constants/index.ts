@@ -1,3 +1,5 @@
+import { siteAssetUrl } from "@/lib/imageLoader";
+
 export const COLORS = {
   black: "#0A0A0F",
   deepInk: "#12121A",
@@ -57,9 +59,9 @@ export const MENU_ITEMS = [
 ];
 
 export const UNIVERS_PANELS_DATA = [
-  { num: "01", title: "Bibliothèque", sub: "Manga", text: "2000+ volumes. Shonen, shojo, seinen, josei. Chaque genre a son étagère. Tu lis, on recharge.", image: "/boutique/optimized/WA0007-1600.webp", bg: "linear-gradient(160deg, #12030a 0%, #310a25 100%)", accent: "#a14f7e" },
-  { num: "02", title: "Goodies", sub: "& Accessoires", text: "Porte-clés, tote bags, stickers, mugs et petits objets à ramener. De quoi garder ton univers préféré avec toi.", image: "/boutique/optimized/WA0055-1600.webp", bg: "linear-gradient(160deg, #0a0a1a 0%, #0d102a 100%)", accent: "#5B8EFF" },
-  { num: "03", title: "Figurines", sub: "& Collections", text: "Vitrines, séries limitées et personnages cultes. Une sélection qui évolue avec les arrivages et les envies de collection.", image: "/boutique/optimized/WA0039-1600.webp", bg: "linear-gradient(160deg, #2a0a2a 0%, #7c1d72 100%)", accent: "#C58CFF" },
+  { num: "01", title: "Bibliothèque", sub: "Manga", text: "2000+ volumes. Shonen, shojo, seinen, josei. Chaque genre a son étagère. Tu lis, on recharge.", image: siteAssetUrl("/boutique/optimized/WA0007-1600.webp"), bg: "linear-gradient(160deg, #12030a 0%, #310a25 100%)", accent: "#a14f7e" },
+  { num: "02", title: "Goodies", sub: "& Accessoires", text: "Porte-clés, tote bags, stickers, mugs et petits objets à ramener. De quoi garder ton univers préféré avec toi.", image: siteAssetUrl("/boutique/optimized/WA0055-1600.webp"), bg: "linear-gradient(160deg, #0a0a1a 0%, #0d102a 100%)", accent: "#5B8EFF" },
+  { num: "03", title: "Figurines", sub: "& Collections", text: "Vitrines, séries limitées et personnages cultes. Une sélection qui évolue avec les arrivages et les envies de collection.", image: siteAssetUrl("/boutique/optimized/WA0039-1600.webp"), bg: "linear-gradient(160deg, #2a0a2a 0%, #7c1d72 100%)", accent: "#C58CFF" },
 ];
 
 export const POINTS_BON = 1000;

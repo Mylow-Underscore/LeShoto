@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { PRODUCTS, type Product } from "@/lib/catalog";
 import { normalizeTitle } from "@/lib/coverSearch";
+import { siteAssetUrl } from "@/lib/imageLoader";
 import type { BoutiqueCatalogItem, BoutiqueCategory } from "@/types/boutique";
 
-const MANGA_FALLBACK_IMAGE = "/boutique/optimized/WA0007-1600.webp";
-const COQUE_FALLBACK_IMAGE = "/boutique/optimized/WA0029-1600.webp";
+const MANGA_FALLBACK_IMAGE = siteAssetUrl("/boutique/optimized/WA0007-1600.webp");
+const COQUE_FALLBACK_IMAGE = siteAssetUrl("/boutique/optimized/WA0029-1600.webp");
 const MAX_PAGE_SIZE = 120;
 
 export type MangaCatalogRecord = {

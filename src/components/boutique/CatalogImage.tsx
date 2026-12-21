@@ -3,7 +3,9 @@ import { shotoImageLoader } from "@/lib/imageLoader";
 import type { BoutiqueCatalogItem } from "@/types/boutique";
 
 export function CatalogImage({ item }: { item: BoutiqueCatalogItem }) {
-  if (item.image.startsWith("/boutique/")) {
+  // Les assets statiques (URLs S3) passent par le loader pour les variantes ;
+  // les couvertures manga (/api/boutique/cover) sont déjà une URL finale.
+  if (!item.image.startsWith("/api/")) {
     return (
       <Image
         loader={shotoImageLoader}
