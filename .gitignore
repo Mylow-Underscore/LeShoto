@@ -45,3 +45,6 @@ next-env.d.ts
 
 # caches d'agents locaux
 .engram/
+
+# artefacts du graphe de connaissances (graphify) - générés localement
+graphify-out/
