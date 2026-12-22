@@ -1,0 +1,1 @@
+# Conserve le dossier public/ dans git (les images du site vivent désormais dans S3, préfixe site/).
