@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function Footer() {
   return (
     <footer className="border-t border-[#2A2A40] bg-[#0A0A0F] px-6 py-12">
@@ -12,6 +14,10 @@ export function Footer() {
       </div>
       <div className="mx-auto mt-4 flex max-w-[1200px] flex-wrap items-center justify-between gap-4">
         <span className="text-xs text-[#8B88A8]">© {new Date().getFullYear()} Le Shoto Manga Café. Tous droits réservés.</span>
+        <div className="flex gap-5">
+          <Link href="/confidentialite" className="text-xs text-[#8B88A8] no-underline transition-colors hover:text-[#FF66C4]">Politique de confidentialité</Link>
+          <Link href="/conditions" className="text-xs text-[#8B88A8] no-underline transition-colors hover:text-[#FF66C4]">Conditions générales de vente</Link>
+        </div>
         <span className="text-xs text-[#8B88A8]">Site par <a href="https://www.instagram.com/wyloz._/" target="_blank" rel="noopener noreferrer" className="text-[#FF66C4] no-underline transition-colors hover:text-[#F0C040]">Wyloz.</a></span>
       </div>
     </footer>
