@@ -11,8 +11,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 # URL factice requise par prisma.config.ts ; aucune connexion DB n'est effectuée.
-RUN DATABASE_URL="mysql://prisma:prisma@127.0.0.1:3306/prisma" npx prisma generate \
-    && DATABASE_URL="mysql://prisma:prisma@127.0.0.1:3306/prisma" npm run build
+RUN npx prisma generate \
+    && npm run build
 
 FROM node:22.23.5-alpine3.24@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS runner
 WORKDIR /app
