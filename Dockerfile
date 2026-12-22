@@ -15,7 +15,7 @@ COPY . .
 # NEXT_PUBLIC_S3_PUBLIC_URL est inlinée dans le bundle client (images du site sur S3).
 # Surchargées via --build-arg si l'adresse change.
 ARG DATABASE_URL="mysql://prisma:prisma@127.0.0.1:3306/prisma"
-ARG NEXT_PUBLIC_S3_PUBLIC_URL="http://192.168.1.44:9001/leshoto"
+ARG NEXT_PUBLIC_S3_PUBLIC_URL="http://86.206.113.84:9001/leshoto"
 ENV DATABASE_URL=${DATABASE_URL} \
     NEXT_PUBLIC_S3_PUBLIC_URL=${NEXT_PUBLIC_S3_PUBLIC_URL}
 RUN npx prisma generate \
