@@ -39,6 +39,44 @@ function lignesHtml(lignes: Ligne[]): string {
   `).join("");
 }
 
+/** Convertit un message texte brut en HTML sûr (échappement + sauts de ligne). */
+export function messageEnHtml(message: string): string {
+  return escapeHtml(message).replace(/\r\n/g, "\n").replace(/\n/g, "<br>");
+}
+
+/** Email de campagne envoyé aux clients (template même identité que les confirmations). */
+export async function sendCampagneEmail({ to, nom, sujet, message }: {
+  to: string; nom: string; sujet: string; message: string;
+}) {
+  const html = `
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#000;font-family:'Helvetica Neue',Arial,sans-serif;">
+<div style="max-width:600px;margin:0 auto;background:#111;border:1px solid #222;">
+  <div style="background:linear-gradient(135deg,#80004E,#FF66C4);padding:36px;">
+    <p style="color:rgba(255,255,255,0.7);font-size:11px;letter-spacing:0.4em;text-transform:uppercase;margin:0 0 6px;">⛩️ Le Shoto Manga Café</p>
+    <h1 style="color:#fff;font-size:24px;font-weight:900;margin:0;">${escapeHtml(sujet)}</h1>
+  </div>
+  <div style="padding:32px;">
+    <p style="color:#BFBFBF;font-size:15px;line-height:1.7;margin:0 0 20px;">Bonjour <strong style="color:#fff;">${escapeHtml(nom)}</strong>,</p>
+    <div style="color:#BFBFBF;font-size:15px;line-height:1.7;margin:0 0 28px;">${messageEnHtml(message)}</div>
+    <p style="color:#8B88A8;font-size:13px;line-height:1.7;margin:0;border-top:1px solid #222;padding-top:20px;">
+      Tu reçois ce message car tu es client du Shoto Manga Café. Une question ? <a href="mailto:leshotomangashop@gmail.com" style="color:#FF66C4;text-decoration:none;">leshotomangashop@gmail.com</a> · <a href="tel:0633870964" style="color:#FF66C4;text-decoration:none;">06 33 87 09 64</a>
+    </p>
+  </div>
+  <div style="background:#0A0A0A;padding:16px 32px;border-top:1px solid #222;text-align:center;">
+    <p style="color:#333;font-size:11px;margin:0;">© ${new Date().getFullYear()} Le Shoto · 23 rue Georges Clémenceau · 11000 Carcassonne</p>
+  </div>
+</div>
+</body></html>`;
+
+  await transporter.sendMail({
+    from: `"Le Shoto Manga Café" <${process.env.MAIL_USER}>`,
+    to,
+    subject: sujet,
+    html,
+  });
+}
+
 export async function sendCommandeConfirmation({
   clientEmail, clientNom, clientCode, lignes, total, noteGlobale, commandeId, lienPaiement,
 }: {

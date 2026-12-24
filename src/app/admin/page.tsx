@@ -10,8 +10,9 @@ import { Points } from "@/components/admin/points";
 import { Clients } from "@/components/admin/clients";
 import { CommandesEnLigne } from "@/components/admin/commande en ligne";
 import { Stock } from "@/components/admin/Stock";
+import { CampagneEmail } from "@/components/admin/CampagneEmail";
 
-type Tab = "dashboard" | "clients" | "en-ligne" | "sur-place" | "points" | "stock";
+type Tab = "dashboard" | "clients" | "en-ligne" | "sur-place" | "points" | "stock" | "email";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "dashboard", label: "Dashboard" },
@@ -20,6 +21,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "sur-place", label: "Commande sur place" },
   { key: "points", label: "Points fidélité" },
   { key: "stock", label: "Stock" },
+  { key: "email", label: "Campagne email" },
 ];
 
 function AdminContent() {
@@ -63,6 +65,7 @@ function AdminContent() {
           {activeTab === "sur-place" ? <CommandesSurPlace /> : null}
           {activeTab === "points" ? <Points /> : null}
           {activeTab === "stock" ? <Stock /> : null}
+          {activeTab === "email" ? <CampagneEmail /> : null}
         </div>
       </main>
     </div>
